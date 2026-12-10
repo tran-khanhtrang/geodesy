@@ -319,6 +319,31 @@ code {
     border-color 140ms ease;
 }
 
+.btn--primary {
+  background: var(--brand-blue);
+  color: #ffffff;
+  border-color: var(--brand-blue);
+}
+
+:root[data-theme='dark'] .btn--primary {
+  background: #1d64b3;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--brand-blue-strong);
+}
+
+:root[data-theme='dark'] .btn--primary:hover:not(:disabled) {
+  background: #2573c9;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .btn--secondary {
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -811,6 +836,187 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* Positioning & Coordinate Forms */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.alert-box {
+  margin-top: 0.95rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+}
+
+.alert-box--error {
+  background: rgba(185, 28, 28, 0.08);
+  border-color: #dc2626;
+}
+
+:root[data-theme='dark'] .alert-box--error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #f87171;
+}
+
+.alert-box--warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+.alert-box--info {
+  background: var(--callout-bg);
+  border-color: var(--callout-border);
+}
+
+.alert-box__title {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.alert-box__body {
+  margin: 0;
+  font-size: 0.89rem;
+}
+
+.result-card {
+  margin-top: 1.05rem;
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.result-card--stale {
+  border-color: var(--warning-border);
+}
+
+.result-card--manual {
+  border-left: 4px solid var(--accent-teal);
+}
+
+.result-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.result-card__source {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.stale-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  font-size: 0.88rem;
+}
+
+.coord-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.96rem;
+}
+
+.cell-note {
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.example-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.example-box__text {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  flex: 1 1 240px;
+}
+
+.coord-form {
+  margin-top: 0.95rem;
+}
+
+.coord-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.form-field__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.text-input {
+  width: 100%;
+  padding: 0.58rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.text-input--invalid {
+  border-color: #dc2626;
+}
+
+:root[data-theme='dark'] .text-input--invalid {
+  border-color: #f87171;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+:root[data-theme='dark'] .field-error {
+  color: #fca5a5;
+}
+
 /* Footer */
 .app-footer {
   margin-top: auto;
@@ -866,7 +1072,8 @@ code {
   }
 
   .detail-grid,
-  .theme-selector {
+  .theme-selector,
+  .coord-form__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

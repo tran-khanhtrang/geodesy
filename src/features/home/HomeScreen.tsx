@@ -54,6 +54,18 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
             }
             const feature = messages.features[route.id];
             const isSettings = route.id === 'settings';
+            const isPositioning = route.id === 'positioning';
+
+            const badgeText = isSettings
+              ? messages.status.foundationActive
+              : isPositioning
+                ? messages.status.phase01ImplementedAwaitingOwnerCheck
+                : feature.plannedPhase.split('—')[0]?.trim();
+
+            const badgeClass =
+              isSettings || isPositioning
+                ? 'module-card__badge module-card__badge--active'
+                : 'module-card__badge';
 
             return (
               <article key={route.id} className="module-card">
@@ -69,17 +81,7 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
                     <span className="module-card__icon" aria-hidden="true">
                       <FeatureIcon routeId={route.id} size={22} />
                     </span>
-                    <span
-                      className={
-                        isSettings
-                          ? 'module-card__badge module-card__badge--active'
-                          : 'module-card__badge'
-                      }
-                    >
-                      {isSettings
-                        ? messages.status.foundationActive
-                        : feature.plannedPhase.split('—')[0]?.trim()}
-                    </span>
+                    <span className={badgeClass}>{badgeText}</span>
                   </div>
                   <h3 className="module-card__title">
                     {route.order}. {feature.title}

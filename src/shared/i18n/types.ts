@@ -40,6 +40,7 @@ export interface MessageCatalog {
   readonly status: {
     readonly underDevelopment: string;
     readonly foundationActive: string;
+    readonly phase01ImplementedAwaitingOwnerCheck: string;
     readonly plannedBadgePrefix: string;
     readonly noFakeDataNotice: string;
   };

@@ -7,11 +7,11 @@ export const viCatalog: MessageCatalog = {
     vietnameseName: 'Phòng thực hành Trắc địa',
     fullTitle: 'TLU Geodesy Lab — Phòng thực hành Trắc địa',
     subtitle: 'Geodesy Learning Toolkit',
-    versionBadge: 'v0.0.1 — Foundation Release',
-    versionNumber: '0.0.1',
+    versionBadge: 'v0.0.2 — Geographic Coordinates',
+    versionNumber: '0.0.2',
     sloganEn: 'Learning Geodesy through Software Engineering.',
     sloganVi: 'Học Trắc địa thông qua kỹ nghệ phần mềm.',
-    phaseTag: 'Phase 00 — Nền tảng Web',
+    phaseTag: 'Phase 01 — Tọa độ địa lý & Định vị PC',
     architectureTag: 'PC-first / Web-first / Android-ready',
   },
   nav: {
@@ -28,9 +28,10 @@ export const viCatalog: MessageCatalog = {
   status: {
     underDevelopment: 'Chức năng đang được phát triển.',
     foundationActive: 'Đang hoạt động (Phase 00)',
+    phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Đã triển khai (chờ đo thực tế PC)',
     plannedBadgePrefix: 'Kế hoạch',
     noFakeDataNotice:
-      'Phase 00 không hiển thị số liệu đo giả lập, không tự động gọi định vị trình duyệt và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
+      'Các phân hệ chưa triển khai không hiển thị số liệu đo giả lập và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
   },
   home: {
     heroTitle: 'Không gian học tập và thực hành Trắc địa trên trình duyệt PC',
@@ -120,24 +121,24 @@ export const viCatalog: MessageCatalog = {
     positioning: {
       title: 'Định vị (GPS/GNSS)',
       shortDescription:
-        'Thu nhận tọa độ địa lý từ trình duyệt, kiểm soát sai số ngang/đứng, thời điểm đo và nhập tay dự phòng.',
+        'Lấy vị trí hiện tại từ trình duyệt PC, xem sai số/độ cao ellipsoid khi có và nhập tọa độ thủ công quy đổi sang độ–phút–giây (DMS).',
       educationalPurpose:
-        'Giúp người học hiểu cách thu nhận vị trí trên thiết bị web/di động, phân biệt nguồn định vị trình duyệt với trị đo vệ tinh chuyên dụng, và xử lý trạng thái thiếu dữ liệu hoặc từ chối quyền.',
-      plannedPhase: 'Phase 01 — Tọa độ địa lý & Định vị trình duyệt',
+        'Giúp người học thực hành thu nhận tọa độ địa lý WGS84 trên trình duyệt, đọc hiểu sai số ngang và phân biệt nguồn định vị trình duyệt với trị đo vệ tinh chuyên dụng.',
+      plannedPhase: 'Phase 01 — Đã triển khai (chờ xác minh thực tế trên PC)',
       plannedCapabilities: [
-        'Lấy vĩ độ, kinh độ qua Web Geolocation API khi người dùng chủ động yêu cầu.',
-        'Hiển thị độ chính xác ngang (m), dấu thời gian và độ cao/độ chính xác độ cao khi thiết bị cung cấp.',
-        'Biểu diễn giá trị thiếu (độ cao, sai số) là không khả dụng (null), tuyệt đối không mặc định bằng 0.',
-        'Xử lý rõ ràng các tình huống: từ chối quyền, không có tín hiệu, quá thời gian, trình duyệt không hỗ trợ hoặc ngữ cảnh không bảo mật.',
-        'Cho phép nhập tọa độ thủ công khi trình duyệt máy tính bàn không cung cấp vị trí.',
+        'Lấy vĩ độ, kinh độ qua Web Geolocation API chỉ khi người dùng nhấn nút chủ động.',
+        'Hiển thị độ thập phân (tối đa 7 chữ số), DMS (3 chữ số giây), sai số ngang (m), độ cao ellipsoid WGS84 (khi có) và dấu thời gian địa phương.',
+        'Biểu diễn độ cao/sai số độ cao thiếu là "Không có dữ liệu", tuyệt đối không mặc định bằng 0.',
+        'Xử lý tường minh lỗi từ chối quyền, không có vị trí, hết thời gian chờ, trình duyệt không hỗ trợ hoặc ngữ cảnh không bảo mật.',
+        'Chế độ Nhập tọa độ thủ công hoạt động độc lập, không cần quyền vị trí hay mạng sau khi tải trang.',
       ],
       scientificNotes: [
-        'Web Geolocation API không xác nhận chắc chắn nguồn đo là GPS/GNSS, Wi-Fi hay IP; kết quả luôn phải gắn nhãn là định vị thiết bị/trình duyệt.',
-        'Độ cao do thiết bị tiêu dùng báo cáo không tự động tương đương cao độ theo hệ quy chiếu quốc gia.',
-        'Phase 00 không gửi yêu cầu xin quyền vị trí và không truyền dữ liệu vị trí ra ngoài.',
+        'Web Geolocation API không xác nhận nguồn đo là GPS/GNSS, Wi-Fi hay IP; kết quả luôn ghi rõ là định vị thiết bị/trình duyệt.',
+        'Độ cao thiết bị cung cấp (nếu có) không phải độ cao thủy chuẩn, cao độ VN-2000 hay mốc cao độ đã kiểm định.',
+        'Không lưu trữ hay gửi tọa độ thực tế ra máy chủ ngoài; không yêu cầu quyền vị trí khi mới mở trang.',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa kiểu PositionSnapshot, PositionSourceKind, PositionErrorCode, giao diện PositioningProvider và stub UnavailablePositioningProvider.',
+        'Đã kết nối BrowserPositioningProvider với hợp đồng PositioningProvider, bộ điều phối chống gọi trùng/bỏ qua callback trễ và lõi chuyển đổi DD ↔ DMS thuần TypeScript.',
     },
     coordinate: {
       title: 'Chuyển đổi tọa độ',

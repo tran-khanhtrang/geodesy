@@ -14,11 +14,11 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 
 ## 2. Functional Modules Overview
 
-| Module | Phase 00 Scope (Implemented) | Deferred Scope |
+| Module | Current Implementation (Phase 00–01) | Deferred Scope |
 |---|---|---|
-| **Home (`#/`)** | Header, identity summary, 8 navigable cards, scientific principles summary | — |
-| **1. Định vị (GPS/GNSS)** | Placeholder screen, `PositionSnapshot` & `PositioningProvider` contracts, non-requesting stub | Web Geolocation API, permission/error states, manual entry (Phase 01) |
-| **2. Chuyển đổi tọa độ** | Placeholder screen, `GeographicCoordinate`, `ProjectedCoordinate`, `DmsCoordinate`, `CrsDefinition`, validation | DD/DMS formatting (Phase 01); Proj4js WGS84/VN-2000/UTM/HN72 conversions (Phase 02) |
+| **Home (`#/`)** | Header, identity summary, 8 navigable cards with honest status badges, scientific principles summary | — |
+| **1. Định vị (GPS/GNSS)** | **Phase 01 implemented:** Deliberate browser `getCurrentPosition` (`enableHighAccuracy: true`, `timeout: 15000`, `maximumAge: 0`), DD (≤7 decimals) & DMS (3-decimal seconds), reported accuracy/altitude (`null` → "Không có dữ liệu"), local timestamp + timezone, stale-reading guard, Vietnamese troubleshooting, offline manual DD→DMS entry, optional user-clicked copy | Continuous watch tracking (later phase if needed); real Windows 11 physical PC verification by project owner |
+| **2. Chuyển đổi tọa độ** | Placeholder screen, `GeographicCoordinate`, `ProjectedCoordinate`, `DmsCoordinate`, `CrsDefinition`, DD↔DMS pure core | Proj4js WGS84/VN-2000/UTM/HN72 conversions (Phase 02) |
 | **3. Tham số phép chiếu** | Placeholder screen, `EllipsoidDefinition`, `DatumDefinition`, `ProjectionParameters`, validation | Verified 3°/6° zone & province parameter tables (Phase 02) |
 | **4. Chuyển đổi 7 tham số** | Placeholder screen, `Helmert7Parameters`, rotation convention & provenance validation | Numerical Bursa-Wolf / Helmert 3D transformation with verified parameters (Phase 02) |
 | **5. Bản đồ** | Placeholder screen (no map library or remote tiles) | OpenLayers canvas, markers/polylines/polygons, GeoJSON/KML, offline assessment (Phase 04) |
@@ -36,12 +36,13 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 - All unimplemented capabilities visibly show **“Chức năng đang được phát triển.”** and never output fake measurements or calculations.
 - `src/core/` and `src/domain/` contain zero React, DOM, browser API, or mobile SDK dependencies.
 
-## 4. Explicit Non-Goals for Phase 00
+## 4. Explicit Non-Goals for Phase 00–01
 
-The following are intentionally excluded from Phase 00:
+The following remain excluded through Phase 01:
 
-- Live browser geolocation calls or permission prompts (`navigator.geolocation`).
-- Numerical coordinate transformation, map projection, Helmert 7-parameter, or surveying calculations.
+- Continuous `watchPosition` or background location tracking.
+- Persisting or transmitting real user coordinates to storage or external servers.
+- Numerical VN-2000 / UTM coordinate transformation, map projection, Helmert 7-parameter, or surveying calculations (Phases 02–03).
 - Hardcoding unverified VN-2000 national or provincial transformation parameters.
 - Installing Proj4js, OpenLayers, Turf.js, IndexedDB wrappers, PWA/Service Worker tooling, Capacitor, Android SDK, JDK, or Gradle.
 - Backend servers, accounts, authentication, cloud storage, analytics, advertising, telemetry, AI services, or paid APIs.

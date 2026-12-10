@@ -86,5 +86,23 @@ A 7-parameter 3D similarity transformation uses:
 ## 8. Precision vs. Accuracy & IEEE-754 Numerical Policy `[VERIFIED]`
 
 - **Numerical precision:** JavaScript/TypeScript `number` uses IEEE-754 binary64 (53 bits of significand, ~15–17 significant decimal digits), which is sufficient for standard surveying and geodetic calculations when numerically stable formulations are used.
-- **Measurement accuracy:** Determined by instrument, observation geometry, datum realization, and environment (e.g., browser IP/Wi-Fi geolocation may have tens to thousands of meters of error even if displayed with 6 decimal places).
+- **Measurement accuracy:** Determined by instrument, observation geometry, datum realization, and environment (e.g., browser IP/Wi-Fi geolocation may have tens to thousands of meters of error even if displayed with 7 decimal places).
 - Never imply high accuracy by displaying excessive decimal digits without reporting actual uncertainty or accuracy bounds.
+
+---
+
+## 9. Decimal Degrees ↔ DMS Conversion & Web Geolocation Semantics (Phase 01) `[VERIFIED]`
+
+### 9.1 DMS Decomposition and Carry-Over Algorithm (`src/core/geodesy/dms.ts`)
+- Input bounds: latitude \(\varphi \in [-90^\circ, +90^\circ]\), longitude \(\lambda \in [-180^\circ, +180^\circ]\); non-finite values are rejected before computation.
+- To prevent floating-point carry glitches such as emitting `60.000″` or `60′`, the algorithm computes total scaled arcseconds on the absolute magnitude **before** decomposition:
+  $$\text{totalScaled} = \operatorname{round}\!\left(|\theta| \times 3600 \times 10^{p}\right)$$
+  with \(p = 3\) (millisecond of arc, \(0.001'' \approx 0.03\text{ m}\) at the equator), then performs integer division/modulo by \(3600 \cdot 10^p\) (degrees), \(60 \cdot 10^p\) (minutes), and \(10^p\) (seconds).
+- **Zero & Negative-Zero Convention:** Exact `0`, `-0`, and tiny negative values whose rounded magnitude is identically `0°00′00.000″` map canonically to **`N`** (latitude) and **`E`** (longitude). Strictly negative values after rounding map to **`S`** / **`W`**.
+- **Display Resolution:** Decimal degrees display up to 7 decimal places (`0.0000001° ≈ 0.011 m` at equator) and DMS seconds to 3 decimal places while preserving raw `number` values internally. Display resolution is **not** measurement accuracy.
+
+### 9.2 Browser Geolocation API Semantics & Limitations
+- **Source opacity:** W3C `navigator.geolocation.getCurrentPosition()` does **not** report whether a reading came from GNSS satellites, Wi-Fi positioning, cellular triangulation, or IP geolocation. Results are always labeled *"Định vị thiết bị/trình duyệt (phương pháp định vị không xác định)"*.
+- **Horizontal accuracy (`coords.accuracy`):** Represents the browser/OS-estimated horizontal radius in meters at a **95% confidence level** as specified by the W3C Geolocation API, not an independently verified surveying residual.
+- **Altitude (`coords.altitude` / `coords.altitudeAccuracy`):** When present, represents meters relative to the **WGS 84 reference ellipsoid** per W3C spec (not Vietnamese national orthometric/thủy chuẩn height or VN-2000 elevation). When omitted (`null`/`undefined`), it must remain `null` (*"Không có dữ liệu"*), while a genuine `0 m` reading is preserved as `0 m`.
+- **Options (`enableHighAccuracy: true`, `timeout: 15000`, `maximumAge: 0`):** `enableHighAccuracy` is only a hint, not a hardware guarantee; `timeout` does not necessarily include time spent waiting for the user to respond to the browser's permission prompt.

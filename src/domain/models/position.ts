@@ -15,6 +15,7 @@ export type PositionErrorCode =
   | 'timeout'
   | 'unsupported_environment'
   | 'insecure_context'
+  | 'invalid_response'
   | 'not_implemented';
 
 export interface PositionSnapshot {
@@ -29,6 +30,8 @@ export interface PositionSnapshot {
   readonly heightType: VerticalHeightType;
   readonly verticalDatum: string | null;
   readonly timestampIso: string;
+  /** Raw epoch milliseconds from the provider (e.g. GeolocationPosition.timestamp), when available. */
+  readonly timestampMs?: number;
   readonly source: PositionSourceKind;
   readonly crsCode: string;
 }

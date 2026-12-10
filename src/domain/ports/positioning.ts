@@ -7,7 +7,8 @@ import type {
 export type PositioningProviderStatus =
   | 'not_implemented'
   | 'ready'
-  | 'unsupported';
+  | 'unsupported'
+  | 'insecure_context';
 
 export interface PositionRequestOptions {
   readonly enableHighAccuracy?: boolean;

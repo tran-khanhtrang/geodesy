@@ -4,8 +4,8 @@
 
 | Phase | Name | Scope | Gate / Status |
 |---|---|---|---|
-| **00** | **PC/Web Foundation** | Local PC browser app, Vite + React + strict TS, hash navigation, Light/Dark/System themes, pure domain/core contracts, validation & foundation tests, docs | **Current phase** (`v0.0.1`) |
-| **01** | **Geographic Coordinates** | Real browser positioning (`navigator.geolocation`), permission & error handling, manual coordinate entry, DD/DMS formatting and validation | Pending owner approval |
+| **00** | **PC/Web Foundation** | Local PC browser app, Vite + React + strict TS, hash navigation, Light/Dark/System themes, pure domain/core contracts, validation & foundation tests, docs | **Completed & Verified** (`v0.0.1`, `SP-0001`) |
+| **01** | **Geographic Coordinates** | Real browser positioning (`navigator.geolocation.getCurrentPosition`), permission & error handling, manual coordinate entry, DD↔DMS conversion and validation | **Implemented (`v0.0.2`)** — `SP-0002` `PARTIAL` pending owner real Windows 11 PC verification |
 | **02** | **Coordinate Engine** | Proj4js integration, verified WGS84 / VN-2000 / UTM parameters, projections, 7-parameter Helmert transformation, independent PROJ/QGIS verification | Pending owner approval |
 | **03** | **Surveying Calculator** | Geodesic vs. planar distance, true azimuth vs. grid bearing, polygon area/perimeter, elevation difference, 1:1,000,000 map-sheet nomenclature | Pending owner approval |
 | **04** | **Web GIS** | OpenLayers map canvas, survey points management, IndexedDB persistence, GeoJSON/KML/CSV import/export | Pending owner approval |

@@ -51,3 +51,15 @@
 - **Context:** The parent workspace `T:\ThuyVan\Code\Geodesy` contains user prompt/archive documents in `SRS/` and had no existing Git repository.
 - **Decision:** Scaffold the web project and initialize Git inside `T:\ThuyVan\Code\Geodesy\tlu-geodesy-lab/`, leaving `SRS/` untouched and uncommitted inside the application repo.
 - **Consequences:** Clean repository root matching the specified folder/package name `tlu-geodesy-lab` with zero risk of staging unrelated user documents.
+
+## ADR-007: Zero-Dependency DMS Core, Browser Geolocation Provider, and Stale-Callback Guard (Phase 01)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Phase 01 upgrades **Định vị (GPS/GNSS)** to call `navigator.geolocation.getCurrentPosition()` on deliberate user click and convert WGS84 decimal degrees to DMS, while keeping `src/core/` and `src/domain/` pure TypeScript and future-portable to Android/Capacitor.
+- **Decision:**
+  - Implement DD ↔ DMS conversion (`src/core/geodesy/dms.ts`) and strict manual decimal input parsing (`src/core/validation/decimalInput.ts`) in pure TypeScript with zero new npm dependencies, rounding total scaled arcseconds before decomposition so `60″` / `60′` can never appear.
+  - Accept unambiguous decimal comma (e.g., `21,0285`) in manual input while rejecting thousand separators (`1,234.56`), blanks, trailing punctuation, and partial parses.
+  - Implement `BrowserPositioningProvider` (`src/platform/web/browserPositioningProvider.ts`) behind `PositioningProvider`, with an injectable browser environment interface used strictly in tests, defensive payload validation, and explicit `null` vs `0` altitude handling.
+  - Extract `PositioningRequestController` (`src/features/positioning/positioningController.ts`) to prevent duplicate concurrent requests, ignore late callbacks on cancel/unmount, and explicitly mark prior measurements stale if remeasurement fails.
+- **Consequences:** No added dependencies; high unit-test coverage without heavy DOM testing libraries; clean drop-in seam for a Phase 06 native Android positioning adapter if required.

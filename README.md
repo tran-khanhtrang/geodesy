@@ -1,6 +1,6 @@
 # TLU Geodesy Lab — Phòng thực hành Trắc địa
 
-**Version:** `0.0.1` (`v0.0.1 — Foundation Release`)  
+**Version:** `0.0.2` (`v0.0.2 — Geographic Coordinates`)  
 **Author:** Khanh-Trang Tran (Trần Khánh Trang)  
 **Architecture:** PC-first / Web-first / Android-ready  
 **License:** MIT (for original project code)
@@ -63,12 +63,12 @@ npm run preview
 
 ---
 
-## Current Feature Status (Phase 00)
+## Current Feature Status (Phase 01 — `v0.0.2`)
 
-| # | Module (Vietnamese) | Route | Phase 00 Status | Planned Implementation |
+| # | Module (Vietnamese) | Route | Current Status | Planned / Next Milestone |
 |---|---|---|---|---|
-| 0 | Tổng quan (Home) | `#/` | **Implemented** (dashboard shell, 8 cards) | Phase 00 |
-| 1 | Định vị (GPS/GNSS) | `#/positioning` | Placeholder + `PositioningProvider` contract (no permission prompt) | Phase 01 |
+| 0 | Tổng quan (Home) | `#/` | **Implemented** (dashboard shell, 8 cards) | Phase 00 (Verified) |
+| 1 | Định vị (GPS/GNSS) | `#/positioning` | **Implemented (Phase 01)**: Browser Geolocation (`getCurrentPosition`), DD→DMS, manual entry, error troubleshooting; **awaiting owner real Windows 11 PC location verification** | Real PC owner check (`SP-0002`) |
 | 2 | Chuyển đổi tọa độ | `#/coordinate` | Placeholder + CRS/Coordinate models & validation | Phase 02 |
 | 3 | Tham số phép chiếu | `#/projection` | Placeholder + Ellipsoid/Projection contracts & validation | Phase 02 |
 | 4 | Chuyển đổi 7 tham số | `#/helmert` | Placeholder + Helmert 7-param contract (no hardcoded unverified parameters) | Phase 02 |
@@ -78,6 +78,7 @@ npm run preview
 | 8 | Cài đặt | `#/settings` | **Partial**: Light/Dark/System theme + About/Disclaimer active; default CRS/units/EN deferred | Phase 00 / Later phases |
 
 - Default UI language: **Vietnamese (`vi`)** with centralized strings in `src/shared/i18n/` prepared for future English localization.
+- Browser geolocation is requested **only** after clicking **Lấy vị trí hiện tại**; live readings stay in memory only and are never persisted or transmitted.
 - Unimplemented modules display **“Chức năng đang được phát triển.”** and never fabricate coordinates, elevations, or calculation results.
 
 ---
@@ -96,8 +97,8 @@ npm run preview
 
 ## Roadmap Summary
 
-- **Phase 00 (Current):** PC/Web Foundation — Vite + React + strict TypeScript shell, hash routing, Light/Dark/System themes, pure domain/core contracts, tests, and docs.
-- **Phase 01:** Geographic Coordinates & PC Browser Geolocation (`navigator.geolocation`, permission/error handling, manual entry, DD/DMS).
+- **Phase 00 (Completed — `SP-0001`):** PC/Web Foundation — Vite + React + strict TypeScript shell, hash routing, Light/Dark/System themes, pure domain/core contracts, tests, and docs.
+- **Phase 01 (Implemented — `v0.0.2`, awaiting owner real PC verification):** Geographic Coordinates & PC Browser Geolocation (`navigator.geolocation.getCurrentPosition`, permission/error troubleshooting, manual entry, pure DD↔DMS conversion).
 - **Phase 02:** Coordinate Engine (Proj4js, WGS84/VN-2000, projections, Helmert 7-param, independent PROJ/QGIS verification).
 - **Phase 03:** Surveying Calculator (geodesic vs planar distance, azimuth vs grid bearing, polygon area/perimeter, elevation difference, 1:1,000,000 map sheets).
 - **Phase 04:** Web GIS (OpenLayers map, survey points, IndexedDB, GeoJSON/KML/CSV).
