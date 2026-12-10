@@ -1,6 +1,6 @@
 # Validation Plan — TLU Geodesy Lab
 
-> **Current Status (Phase 01 — `v0.0.2`):** Pure decimal-degrees ↔ DMS conversion, strict manual coordinate parsing, and browser geolocation contract handling are implemented and unit-tested with synthetic fixtures. No CRS/datum/projection transformations or surveying calculators (Phases 02–03) are implemented yet. Real physical Windows 11 PC geolocation must be verified directly by the project owner without geolocation overrides.
+> **Current Status (Phase 02 — `v0.0.3`):** Phase 01 DMS/geolocation validation and Phase 02 coordinate transformation validation against 10 independent external `pyproj 3.7.2 / PROJ 9.5.1` fixtures are active and **PASS**. Two verification items remain explicitly open and documented: (1) owner physical Windows 11 PC real geolocation check (inherited from Phase 01), and (2) standalone 3D PROJ CLI (`cct`/`pyproj`) ECEF fixture generation (no local PROJ CLI installed on this machine; custom VN-2000 TM-3 central meridian is therefore deferred). No Phase 03 surveying calculators are implemented yet.
 
 ## 1. Validation Principles
 
@@ -30,13 +30,27 @@
 | **02** | 3D Helmert (7-parameter) | Both Position Vector (`EPSG:9606`) and Coordinate Frame (`EPSG:9607`) sign-convention checks; forward vs inverse; unit conversions (meters, arcseconds/radians, ppm) | Agreement vs PROJ Helmert pipeline (target `≤ 1 mm` in 3D Cartesian coordinates) |
 | **03** | Surveying Calculator | Geodesic vs planar distance comparison, true azimuth vs grid bearing, polygon orientation (CW/CCW) & shoelace area, elevation difference signs, 1:1,000,000 map sheet edge/meridian boundary points | Planar calculations within `1e-9` relative / `1e-6 m`; geodesic vs GeographicLib within agreed phase tolerance |
 
-## 4. Automated Verification Scope (Active in Phase 00–01)
+## 4. Automated Verification Scope & Observed Phase 02 Residuals (Active in Phase 00–02)
 
-Automated verification runs via Vitest (`npm test`) using strictly synthetic test vectors (no real user coordinates):
+Automated verification runs via Vitest (`npm test`, 10 files / 58 tests) using strictly synthetic test vectors (no real user coordinates):
 
-- **Architectural boundary checks** (`tests/architecture.test.ts`): Pure TypeScript enforcement for `src/core/` and `src/domain/`, zero mobile/GIS SDKs.
-- **Domain input & provenance validation** (`tests/validation.test.ts`): Geographic/projected coordinate bounds, finite-number checks, `null` preservation for unavailable altitude/accuracy, CRS unit/axis compatibility, projection validity, Helmert verification requirement, SurveyPoint CRS consistency.
-- **Phase 01 DMS & decimal parsing checks** (`tests/dms.test.ts`): Fixed educational fixture (`21.0285°` → `21°01′42.600″ N`, `105.8542°` → `105°51′15.120″ E`), negative hemispheres, zero / `-0` / near-zero canonical behavior, poles `±90°` & antimeridian `±180°`, carry-over (`12°59′59.9996″` → `13°00′00.000″`), reverse DMS round-trip `< 1e-6°`, and strict manual decimal parsing (including decimal comma vs rejecting blanks/malformed text).
-- **Phase 01 browser provider & lifecycle checks** (`tests/positioning.test.ts`): Injected fake environments ONLY in tests covering valid snapshots, `null` vs genuine `0` altitude preservation, W3C error codes (`permission_denied`, `position_unavailable`, `timeout`), `insecure_context`, `unsupported_environment`, malformed payload rejection, duplicate-request guard, stale remeasurement labeling, and late-callback ignoring on cancel/dispose.
-- **Non-fabrication contract checks** (`tests/contracts.test.ts`): Phase 02–03 stubs fail explicitly with `invalid_input`, `unverified_parameters`, or `not_implemented`.
-- **Navigation, theme, and i18n checks** (`tests/routes.test.ts`, `tests/theme.test.ts`, `tests/i18n.test.ts`).
+### 4.1 Phase 02 PROJ 9.5.1 Numerical Equivalence Summary (`tests/coordinateEngine.test.ts`, `tests/helmertKernel.test.ts`)
+
+| Verification Set | Tolerance | Observed Max Residual | Observed RMS Residual | Status |
+|---|---|---|---|---|
+| Projected forward (9 fixtures: `5897, 9209, 3405, 3406, 32648, 32649`) | `≤ 0.02 m` Euclidean | **`4.479 × 10⁻⁹ m`** | **`2.500 × 10⁻⁹ m`** | **PASS** |
+| Geographic forward (`EPSG:4326 → EPSG:4756`) | `≤ 2 × 10⁻⁷°` / axis | **`2.228 × 10⁻¹⁰°`** lon / **`1.078 × 10⁻¹⁰°`** lat | — (1 fixture) | **PASS** |
+| Independent inverse (all 10 external PROJ outputs → `EPSG:4326`) | `≤ 2 × 10⁻⁷°` / axis | **`7.818 × 10⁻⁹°`** | **`4.963 × 10⁻⁹°`** | **PASS** |
+| Forward → Inverse round-trip across Vietnam domain | `≤ 2 × 10⁻⁷°` / axis | **`7.818 × 10⁻⁹°`** | **`4.950 × 10⁻⁹°`** | **PASS** |
+| Negative control (unnormalized Coordinate Frame signs in `+towgs84`, `5897`) | Must FAIL `0.02 m` | **`0.7543 m`** (caught!) | — | **PASS** |
+| ECEF kernel cross-check via `geodeticToEcef(h=0) → inv EPSG:6960 → ecefToGeodetic` vs PROJ `4756` | `≤ 2 × 10⁻⁷°` / axis | **`2.227 × 10⁻¹⁰°`** lon / **`1.081 × 10⁻¹⁰°`** lat | — | **PASS** |
+| Standalone 3D PROJ CLI (`cct`/`pyproj`) isolated ECEF `(X,Y,Z)` fixture | `≤ 0.002 m` | Local PROJ CLI / pyproj not installed | — | **NOT RUN (gap documented)** |
+
+*(These tolerances verify computational equivalence against PROJ 9.5.1, NOT physical surveying benchmark accuracy or EPSG:6960's stated 1 m datum accuracy.)*
+
+### 4.2 Full Test Suite Inventory
+- **Architectural boundary checks** (`tests/architecture.test.ts`): Pure TypeScript enforcement for `src/core/` and `src/domain/`, strict isolation of `proj4` inside `src/core/geodesy/proj4Adapter.ts`, zero Phase 03+ GIS/mobile SDKs.
+- **Domain input & provenance validation** (`tests/validation.test.ts`): Bounds, finite checks, `null` preservation, CRS compatibility, Helmert verification requirement, SurveyPoint CRS consistency.
+- **Phase 01 DMS & positioning checks** (`tests/dms.test.ts`, `tests/positioning.test.ts`): DD↔DMS carry-over, strict parsing, browser provider error mappings, duplicate/stale/cancel safeguards, ECMA-402 timestamp formatting.
+- **Phase 02 coordinate & Helmert checks** (`tests/coordinateEngine.test.ts`, `tests/helmertKernel.test.ts`): All 10 PROJ 9.5.1 forward/inverse fixtures, round-trip, negative-control sign check, same-datum non-Helmert verification, axis order, applicability/zone warnings, extrapolation guard, ECEF algebra & exact matrix inverse.
+- **Non-fabrication, navigation, theme, and i18n checks** (`tests/contracts.test.ts`, `tests/routes.test.ts`, `tests/theme.test.ts`, `tests/i18n.test.ts`).

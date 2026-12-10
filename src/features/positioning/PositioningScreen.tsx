@@ -34,6 +34,7 @@ interface PositioningScreenProps {
   readonly messages: MessageCatalog;
   readonly onBackHome: () => void;
   readonly provider?: PositioningProvider;
+  readonly onHandoffToCoordinate?: (snapshot: PositionSnapshot) => void;
 }
 
 interface ManualConversionResult {
@@ -142,6 +143,7 @@ export function PositioningScreen({
   messages,
   onBackHome,
   provider,
+  onHandoffToCoordinate,
 }: PositioningScreenProps) {
   const effectiveProvider = useMemo(
     () => provider ?? new BrowserPositioningProvider(),
@@ -424,6 +426,16 @@ export function PositioningScreen({
               onClick={() => void handleCopyBrowserPosition(snapshot)}
             >
               Sao chép tọa độ
+            </button>
+          ) : null}
+
+          {snapshot && !isLoading && !geoState.isSnapshotStale && onHandoffToCoordinate ? (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() => onHandoffToCoordinate(snapshot)}
+            >
+              Chuyển sang Chuyển đổi tọa độ →
             </button>
           ) : null}
         </div>

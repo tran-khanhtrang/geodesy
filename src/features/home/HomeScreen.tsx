@@ -55,15 +55,21 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
             const feature = messages.features[route.id];
             const isSettings = route.id === 'settings';
             const isPositioning = route.id === 'positioning';
+            const isPhase02Module =
+              route.id === 'coordinate' ||
+              route.id === 'projection' ||
+              route.id === 'helmert';
 
             const badgeText = isSettings
               ? messages.status.foundationActive
               : isPositioning
                 ? messages.status.phase01ImplementedAwaitingOwnerCheck
-                : feature.plannedPhase.split('—')[0]?.trim();
+                : isPhase02Module
+                  ? messages.status.phase02ValidatedActive
+                  : feature.plannedPhase.split('—')[0]?.trim();
 
             const badgeClass =
-              isSettings || isPositioning
+              isSettings || isPositioning || isPhase02Module
                 ? 'module-card__badge module-card__badge--active'
                 : 'module-card__badge';
 

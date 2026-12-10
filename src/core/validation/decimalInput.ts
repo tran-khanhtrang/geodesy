@@ -84,3 +84,43 @@ export function parseDecimalDegreeInput(
     value: normalizeSignedZero(parsed),
   };
 }
+
+/**
+ * Strict signed decimal parser for meter values (projected X/Y or ECEF X/Y/Z).
+ * Reuses the exact same unambiguous decimal dot/comma grammar as Phase 01.
+ */
+export function parseSignedDecimalMeterInput(
+  rawInput: string,
+  fieldLabelVi: string,
+): DecimalInputParseResult {
+  const trimmed = rawInput.trim();
+  if (trimmed.length === 0) {
+    return {
+      ok: false,
+      code: 'blank',
+      message: `${fieldLabelVi} không được để trống.`,
+    };
+  }
+
+  if (!STRICT_DECIMAL_PATTERN.test(trimmed)) {
+    return {
+      ok: false,
+      code: 'malformed',
+      message: `${fieldLabelVi} không đúng định dạng số thập phân (dùng dấu "." hoặc ",", không kèm đơn vị hay dấu phân tách hàng nghìn).`,
+    };
+  }
+
+  const parsed = Number(trimmed.replace(',', '.'));
+  if (!Number.isFinite(parsed)) {
+    return {
+      ok: false,
+      code: 'not_finite',
+      message: `${fieldLabelVi} phải là số hữu hạn.`,
+    };
+  }
+
+  return {
+    ok: true,
+    value: normalizeSignedZero(parsed),
+  };
+}

@@ -41,6 +41,7 @@ export interface MessageCatalog {
     readonly underDevelopment: string;
     readonly foundationActive: string;
     readonly phase01ImplementedAwaitingOwnerCheck: string;
+    readonly phase02ValidatedActive: string;
     readonly plannedBadgePrefix: string;
     readonly noFakeDataNotice: string;
   };

@@ -63,3 +63,15 @@
   - Implement `BrowserPositioningProvider` (`src/platform/web/browserPositioningProvider.ts`) behind `PositioningProvider`, with an injectable browser environment interface used strictly in tests, defensive payload validation, and explicit `null` vs `0` altitude handling.
   - Extract `PositioningRequestController` (`src/features/positioning/positioningController.ts`) to prevent duplicate concurrent requests, ignore late callbacks on cancel/unmount, and explicitly mark prior measurements stale if remeasurement fails.
 - **Consequences:** No added dependencies; high unit-test coverage without heavy DOM testing libraries; clean drop-in seam for a Phase 06 native Android positioning adapter if required.
+
+## ADR-008: Isolated Proj4js 2.23.0 Adapter, Explicit EPSG:6960 Provenance, and Deferred Custom Central Meridian (Phase 02)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Phase 02 requires validated transformations across 8 WGS 84 / VN-2000 / UTM presets, read-only projection and Helmert inspectors, and an educational ECEF 7-parameter kernel, without backend or Python runtime dependencies.
+- **Decision:**
+  - Install pinned `proj4@2.23.0` (which ships built-in TypeScript declarations, requiring no separate `@types/proj4`), and isolate all `proj4` imports strictly inside `src/core/geodesy/proj4Adapter.ts` behind `ProjEngineAdapter`, enforced by `tests/architecture.test.ts`.
+  - Verified directly in `node_modules/proj4/lib/datumUtils.js` that Proj4js `+towgs84` uses Position Vector convention; normalize raw `EPSG:6960` Coordinate Frame rotations by negating only `Rx, Ry, Rz` while keeping `Tx, Ty, Tz, s` unchanged, and omit `+towgs84` for same-datum projection changes so Helmert is never double-applied.
+  - Keep `CRS_REGISTRY` and `OPERATION_REGISTRY` strictly separate so EPSG operation codes (`EPSG:6960`) are never accepted as CRS codes.
+  - Defer arbitrary custom VN-2000 TM-3 central meridians (`CUSTOM`) in `ProjectionScreen` because local PROJ/pyproj is unavailable on the development machine to generate independent reference fixtures beyond `105°` (`EPSG:5897`) and `105.5°` (`EPSG:9209`).
+- **Consequences:** All 10 independent PROJ 9.5.1 fixtures match within `4.48 × 10⁻⁹ m` (projected) and `7.82 × 10⁻⁹°` (inverse); zero unverified outputs exposed; clean architecture preserved for future Android packaging.

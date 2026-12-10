@@ -24,7 +24,7 @@ describe('Vietnamese localization catalog and required identity copy', () => {
   it('includes mandatory Phase 00 notices, attribution, and independent disclaimer', () => {
     const vi = getMessages('vi');
     expect(vi.app.fullTitle).toBe('TLU Geodesy Lab — Phòng thực hành Trắc địa');
-    expect(vi.app.versionBadge).toBe('v0.0.2 — Geographic Coordinates');
+    expect(vi.app.versionBadge).toBe('v0.0.3 — Coordinate Transformation');
     expect(vi.status.underDevelopment).toBe('Chức năng đang được phát triển.');
     expect(vi.settings.authorValue).toContain('Khanh-Trang Tran');
     expect(vi.settings.inspirationValue).toContain('PGS.TS. Bùi Thị Kiên Trinh');

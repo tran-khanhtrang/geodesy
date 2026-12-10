@@ -42,26 +42,33 @@
 
 ---
 
-## 4. VN-2000 & Map Projections `[UNVERIFIED — REQUIRES AUTHORITATIVE VERIFICATION BEFORE PHASE 02]`
+## 4. VN-2000 & Registered Map Projections (Phase 02) `[VERIFIED EDUCATIONAL PRESETS]`
 
-- VN-2000 uses the WGS 84 ellipsoid with a national datum realization and Transverse Mercator projections in **3-degree** (local/provincial) and **6-degree** (national/UTM-like) zones.
-- **Important guardrails:**
-  - Do **not** assume all 3° and 6° VN-2000 grids share the same scale factor \(k_0\), central meridian \(\lambda_0\), or false easting/northing.
-  - Authoritative legal/technical documents (e.g., Bộ Tài nguyên và Môi trường / MONRE decisions and circulars, EPSG registry entries) and course lecture notes must be verified and cited in `docs/VALIDATION_PLAN.md` before encoding any VN-2000 projection or province presets in Phase 02.
+- VN-2000 shares the **WGS 84 ellipsoid** (\(a = 6\,378\,137.0\text{ m}, 1/f = 298.257223563\)) with WGS 84, but uses a **distinct geodetic datum** (`EPSG:6756`). Sharing an ellipsoid does **not** make two datums equivalent.
+- Phase 02 registers 8 immutable CRS presets in `src/core/geodesy/crsRegistry.ts` (sources consulted `2026-12-10` via `epsg.io`):
+  - Geographic 2D: `EPSG:4326` (WGS 84), `EPSG:4756` (VN-2000)
+  - VN-2000 TM-3 (3°, \(k_0 = 0.9999\), \(FE = 500\,000\text{ m}\), \(FN = 0\text{ m}\), \(\varphi_0 = 0^\circ\)): `EPSG:5897` (\(\lambda_0 = 105^\circ\)), `EPSG:9209` (\(\lambda_0 = 105.5^\circ\))
+  - VN-2000 UTM (6°, \(k_0 = 0.9996\)): `EPSG:3405` (zone 48N, \(\lambda_0 = 105^\circ\)), `EPSG:3406` (zone 49N, \(\lambda_0 = 111^\circ\))
+  - WGS 84 UTM (6°, \(k_0 = 0.9996\)): `EPSG:32648` (zone 48N, \(\lambda_0 = 105^\circ\)), `EPSG:32649` (zone 49N, \(\lambda_0 = 111^\circ\))
+- **Guardrails:**
+  - Official EPSG projected axis order is `(Easting, Northing)`, whereas Vietnamese surveying notation displays **`X` = Northing (Bắc)** and **`Y` = Easting (Đông)**. Proj4js always receives `[lon, lat]` or `[E, N]` via `axisAdapter.ts`.
+  - Do **not** claim a preset is an official provincial cadastral configuration merely because a central meridian matches. Distinguish nominal zone width (`±1.5°` for TM-3, `±3°` for UTM) from official area of use (Vietnam onshore).
 
 ---
 
-## 5. 3D Helmert (7-Parameter) Transformation Conventions `[VERIFIED CONCEPT / PARAMETERS UNVERIFIED]`
+## 5. 3D Helmert (7-Parameter) Operation `EPSG:6960` `[VERIFIED EDUCATIONAL OPERATION]`
 
-A 7-parameter 3D similarity transformation uses:
-- Three translations: \(T_x, T_y, T_z\) (typically meters)
-- Three rotations: \(R_x, R_y, R_z\) (typically arcseconds or radians)
-- One scale change: \(s\) (typically parts per million, `ppm`)
-
-**Critical Sign Convention:**
-- **Position Vector (EPSG:9606)** and **Coordinate Frame (EPSG:9607)** use **opposite signs** for \(R_x, R_y, R_z\).
-- Mixing conventions introduces large systematic errors. Every `Helmert7Parameters` record in `src/domain/models/helmert.ts` therefore requires explicit `rotationConvention`, `direction`, units, and `provenance`.
-- **Phase 00 Policy:** No national 7-parameter transformation constants are hardcoded yet.
+- **Operation:** `EPSG:6960 — VN-2000 to WGS 84 (2)` (`https://epsg.io/6960`, retrieved `2026-12-10`), Method `EPSG:9607` (**Coordinate Frame rotation**, geographic 2D domain), Source `EPSG:4756`, Target `EPSG:4326`, Area: Vietnam onshore, stated accuracy `1 m`, academic scope (not officially adopted per EPSG; distinct from `EPSG:5194`).
+- **Separate Legal Provenance Note:** Decision `05/2007/QĐ-BTNMT` (27 Feb 2007, Vietnam government portal) publishes numerically matching values; kept legally separate without asserting official cadastral certification.
+- **Raw Coordinate Frame values (VN-2000 → WGS 84):**
+  - \(T_x = -191.90441429\text{ m}\), \(T_y = -39.30318279\text{ m}\), \(T_z = -111.45032835\text{ m}\)
+  - \(R_x = -0.00928836''\), \(R_y = +0.01975479''\), \(R_z = -0.00427372''\)
+  - \(s = +0.252906278\text{ ppm}\) (\(m = 1 + s \cdot 10^{-6}\))
+- **Normalization to Proj4js `+towgs84` (Position Vector, verified in `node_modules/proj4/lib/datumUtils.js`):**
+  - Changing convention for the **same direction** negates **ONLY** \(R_x, R_y, R_z\):
+    `+towgs84=-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278`
+  - **2D Height Assumption:** Following the PROJ `push/cart/helmert/inv-cart/pop` pipeline, 2D transformations internally assume ellipsoidal height \(h = 0\text{ m}\) and discard the intermediate ellipsoidal height afterward. Never claim this assumption is a measured elevation or orthometric height.
+  - **ECEF Matrix Algebra (`helmertKernel.ts`):** Forward \(X_{\text{target}} = T + (1 + s \cdot 10^{-6}) R X_{\text{source}}\) with Position Vector \(R = \begin{bmatrix}1 & -r_z & r_y \\ r_z & 1 & -r_x \\ -r_y & r_x & 1\end{bmatrix}\) (radians); Inverse solves exact 3×3 matrix inversion \(R^{-1}((X_{\text{target}} - T)/m)\). ECEF `(X, Y, Z)` is geocentric 3D and completely distinct from planar projected `(X, Y)`.
 
 ---
 

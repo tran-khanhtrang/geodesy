@@ -14,13 +14,13 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 
 ## 2. Functional Modules Overview
 
-| Module | Current Implementation (Phase 00–01) | Deferred Scope |
+| Module | Current Implementation (Phase 00–02) | Deferred Scope |
 |---|---|---|
 | **Home (`#/`)** | Header, identity summary, 8 navigable cards with honest status badges, scientific principles summary | — |
-| **1. Định vị (GPS/GNSS)** | **Phase 01 implemented:** Deliberate browser `getCurrentPosition` (`enableHighAccuracy: true`, `timeout: 15000`, `maximumAge: 0`), DD (≤7 decimals) & DMS (3-decimal seconds), reported accuracy/altitude (`null` → "Không có dữ liệu"), local timestamp + timezone, stale-reading guard, Vietnamese troubleshooting, offline manual DD→DMS entry, optional user-clicked copy | Continuous watch tracking (later phase if needed); real Windows 11 physical PC verification by project owner |
-| **2. Chuyển đổi tọa độ** | Placeholder screen, `GeographicCoordinate`, `ProjectedCoordinate`, `DmsCoordinate`, `CrsDefinition`, DD↔DMS pure core | Proj4js WGS84/VN-2000/UTM/HN72 conversions (Phase 02) |
-| **3. Tham số phép chiếu** | Placeholder screen, `EllipsoidDefinition`, `DatumDefinition`, `ProjectionParameters`, validation | Verified 3°/6° zone & province parameter tables (Phase 02) |
-| **4. Chuyển đổi 7 tham số** | Placeholder screen, `Helmert7Parameters`, rotation convention & provenance validation | Numerical Bursa-Wolf / Helmert 3D transformation with verified parameters (Phase 02) |
+| **1. Định vị (GPS/GNSS)** | **Phase 01 implemented:** Deliberate browser `getCurrentPosition`, DD/DMS, reported accuracy/altitude (`null` → "Không có dữ liệu"), Vietnamese troubleshooting, offline manual entry, optional in-memory handoff to Coordinate screen | Continuous watch tracking; owner real Windows 11 PC location verification |
+| **2. Chuyển đổi tọa độ** | **Phase 02 implemented:** 8 immutable EPSG presets (`4326, 4756, 5897, 9209, 3405, 3406, 32648, 32649`), explicit `EPSG:6960` educational datum operation, Vietnamese X(Northing)/Y(Easting) display, forward/inverse, stale invalidation, applicability/zone warnings, extrapolation guard, calculation trace, `5897` vs `3405` comparison | HN-72, global CRS catalog, vertical datum transforms, batch CSV import/export |
+| **3. Tham số phép chiếu** | **Phase 02 implemented:** Read-only preset inspector, 3° TM vs 6° UTM comparison table, Vietnamese educational notes | Custom VN-2000 TM-3 central meridian (`CUSTOM`) deferred until local PROJ reference fixtures exist; verified provincial mapping table |
+| **4. Chuyển đổi 7 tham số** | **Phase 02 implemented:** Read-only side-by-side raw `EPSG:6960` (Coordinate Frame) vs normalized Proj4js `+towgs84` (Position Vector) inspector + educational ECEF 3D small-angle calculator with exact 3×3 matrix inversion | Custom national 7-param presets, standalone 3D PROJ CLI verification fixture |
 | **5. Bản đồ** | Placeholder screen (no map library or remote tiles) | OpenLayers canvas, markers/polylines/polygons, GeoJSON/KML, offline assessment (Phase 04) |
 | **6. Tính toán trắc địa** | Placeholder screen, `SurveyingCalculator` contract separating geodesic/planar & azimuth/bearing | Numerical calculators & 1:1,000,000 map sheet nomenclature (Phase 03) |
 | **7. Quản lý điểm đo** | Placeholder screen, `SurveyPoint` model & CRS-consistency validation | Local IndexedDB CRUD, CSV/KML/GeoJSON import/export (Phase 04) |
@@ -36,14 +36,13 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 - All unimplemented capabilities visibly show **“Chức năng đang được phát triển.”** and never output fake measurements or calculations.
 - `src/core/` and `src/domain/` contain zero React, DOM, browser API, or mobile SDK dependencies.
 
-## 4. Explicit Non-Goals for Phase 00–01
+## 4. Explicit Non-Goals for Phase 00–02
 
-The following remain excluded through Phase 01:
+The following remain excluded through Phase 02:
 
-- Continuous `watchPosition` or background location tracking.
-- Persisting or transmitting real user coordinates to storage or external servers.
-- Numerical VN-2000 / UTM coordinate transformation, map projection, Helmert 7-parameter, or surveying calculations (Phases 02–03).
-- Hardcoding unverified VN-2000 national or provincial transformation parameters.
-- Installing Proj4js, OpenLayers, Turf.js, IndexedDB wrappers, PWA/Service Worker tooling, Capacitor, Android SDK, JDK, or Gradle.
-- Backend servers, accounts, authentication, cloud storage, analytics, advertising, telemetry, AI services, or paid APIs.
+- HN-72, global CRS catalogs, vertical/orthometric height datum conversions, batch file imports, or coordinate persistence.
+- Auto-selecting a province or inferring a local VN-2000 zone from GPS coordinates.
+- Surveying calculator features (distance, azimuth, polygon area/perimeter, elevation difference, 1:1,000,000 map sheets — Phase 03).
+- Installing OpenLayers, Turf.js, IndexedDB wrappers, PWA/Service Worker tooling, Capacitor, Android SDK, JDK, or Gradle.
+- Backend servers, Python runtime dependencies, accounts, authentication, cloud storage, analytics, advertising, telemetry, AI services, or paid APIs.
 - Copying official university logos, iGeoTrans X Lite UI layouts, or proprietary assets.

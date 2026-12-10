@@ -1017,6 +1017,118 @@ code {
   color: #fca5a5;
 }
 
+.action-row--compact {
+  margin-top: 0;
+}
+
+.coord-form__grid--spaced {
+  margin-top: 0.9rem;
+}
+
+.kv-list--spaced {
+  margin-top: 0.85rem;
+}
+
+.form-field--narrow {
+  max-width: 560px;
+}
+
+.select-input {
+  width: 100%;
+  padding: 0.58rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ecef-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.trace-box {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.trace-box__title {
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.trace-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  min-width: 560px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.62rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.data-table th {
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.row--highlight {
+  background: var(--accent-teal-soft);
+}
+
 /* Footer */
 .app-footer {
   margin-top: auto;
@@ -1073,7 +1185,8 @@ code {
 
   .detail-grid,
   .theme-selector,
-  .coord-form__grid {
+  .coord-form__grid,
+  .ecef-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

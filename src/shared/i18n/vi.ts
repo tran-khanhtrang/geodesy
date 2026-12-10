@@ -7,11 +7,11 @@ export const viCatalog: MessageCatalog = {
     vietnameseName: 'Phòng thực hành Trắc địa',
     fullTitle: 'TLU Geodesy Lab — Phòng thực hành Trắc địa',
     subtitle: 'Geodesy Learning Toolkit',
-    versionBadge: 'v0.0.2 — Geographic Coordinates',
-    versionNumber: '0.0.2',
+    versionBadge: 'v0.0.3 — Coordinate Transformation',
+    versionNumber: '0.0.3',
     sloganEn: 'Learning Geodesy through Software Engineering.',
     sloganVi: 'Học Trắc địa thông qua kỹ nghệ phần mềm.',
-    phaseTag: 'Phase 01 — Tọa độ địa lý & Định vị PC',
+    phaseTag: 'Phase 02 — Động cơ chuyển đổi tọa độ',
     architectureTag: 'PC-first / Web-first / Android-ready',
   },
   nav: {
@@ -28,7 +28,8 @@ export const viCatalog: MessageCatalog = {
   status: {
     underDevelopment: 'Chức năng đang được phát triển.',
     foundationActive: 'Đang hoạt động (Phase 00)',
-    phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Đã triển khai (chờ đo thực tế PC)',
+    phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Chờ đo thực tế PC',
+    phase02ValidatedActive: 'Phase 02 — Đã kiểm chứng PROJ 9.5.1',
     plannedBadgePrefix: 'Kế hoạch',
     noFakeDataNotice:
       'Các phân hệ chưa triển khai không hiển thị số liệu đo giả lập và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
@@ -143,61 +144,60 @@ export const viCatalog: MessageCatalog = {
     coordinate: {
       title: 'Chuyển đổi tọa độ',
       shortDescription:
-        'Chuyển đổi thuận/nghịch giữa WGS84, VN-2000, UTM (mở rộng HN72), độ thập phân và độ-phút-giây (DMS).',
+        'Chuyển đổi thuận/nghịch giữa 8 hệ quy chiếu WGS 84, VN-2000 (TM-3, UTM) và UTM WGS 84 qua phép biến đổi học thuật EPSG:6960.',
       educationalPurpose:
-        'Thực hành chuyển đổi tọa độ giữa hệ tọa độ địa lý và hệ tọa độ phẳng vuông góc với quản lý tường minh về mã CRS, thứ tự trục và đơn vị đo.',
-      plannedPhase: 'Phase 02 — Động cơ chuyển đổi tọa độ',
+        'Thực hành chuyển đổi tọa độ giữa hệ địa lý và hệ tọa độ phẳng vuông góc với quản lý tường minh mã EPSG, quy ước trục X/Y Việt Nam, phạm vi áp dụng và vết tính toán.',
+      plannedPhase: 'Phase 02 — Đã triển khai & đối chứng PROJ 9.5.1',
       plannedCapabilities: [
-        'Hỗ trợ hệ quy chiếu WGS84, VN-2000, UTM và định hướng mở rộng HN72.',
-        'Chuyển đổi giữa tọa độ địa lý (φ, λ) và tọa độ phẳng (Easting/Northing).',
-        'Định dạng và quy đổi độ thập phân (DD) sang độ-phút-giây (DMS) và ngược lại.',
-        'Chuyển đổi thuận và nghịch cho điểm đơn lẻ, sau đó mở rộng xử lý theo lô.',
+        'Hỗ trợ 8 preset EPSG: 4326, 4756, 5897, 9209, 3405, 3406, 32648 và 32649.',
+        'Chuyển đổi thuận/nghịch không làm tròn trung gian, tách biệt đổi datum (EPSG:6960) và phép chiếu cùng datum.',
+        'Hiển thị rõ X (Northing/Bắc), Y (Easting/Đông) cùng độ thập phân, DMS và vết tính toán.',
+        'So sánh học thuật trực tiếp EPSG:5897 (múi 3°) và EPSG:3405 (múi 6°).',
       ],
       scientificNotes: [
-        'Luôn phân biệt rõ quy ước trục X/Y của trắc địa Việt Nam (X Bắc, Y Đông) với quy ước GIS/toán học (X Đông, Y Bắc).',
-        'Không tích hợp Proj4js trong Phase 00; mọi thuật toán ở Phase 02 phải có kiểm chứng chéo với PROJ/QGIS và bài tập chuẩn.',
+        'Luôn phân biệt quy ước X/Y trắc địa Việt Nam (X Bắc, Y Đông) với thứ tự EPSG (Easting, Northing).',
+        'Giả định h = 0 m nội bộ khi chuyển đổi 2D; không dùng độ cao GNSS Phase 01 làm độ cao thủy chuẩn.',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa GeographicCoordinate, ProjectedCoordinate, DmsCoordinate, CrsDefinition, giao diện CoordinateTransformer và hàm kiểm định biên tọa độ.',
+        'Đã triển khai danh mục CRS bất biến, bộ chuyển đổi trục, adapter Proj4js cô lập và dịch vụ chuyển đổi đạt sai số ≤ 0.02 m (thực tế ~10⁻⁹ m) so với PROJ 9.5.1.',
     },
     projection: {
       title: 'Tham số phép chiếu',
       shortDescription:
-        'Quản lý mô hình ellipsoid, datum, kinh tuyến trục, múi chiếu 3°/6°, hệ số biến dạng và tọa độ giả.',
+        'Tra cứu chỉ đọc 8 preset EPSG (WGS 84, VN-2000 TM-3 múi 3° và UTM múi 6°), so sánh k₀, kinh tuyến trục và vùng áp dụng.',
       educationalPurpose:
-        'Làm rõ mối quan hệ giữa ellipsoid quy chiếu, phép chiếu hình trụ ngang đồng góc (UTM / Transverse Mercator / Gauss-Krüger) và cấu hình múi chiếu theo khu vực.',
-      plannedPhase: 'Phase 02 — Động cơ chuyển đổi tọa độ',
+        'Làm rõ mối quan hệ giữa ellipsoid quy chiếu, datum, phép chiếu Transverse Mercator múi 3°/6°, hệ số biến dạng k₀ và giới hạn vùng áp dụng.',
+      plannedPhase: 'Phase 02 — Đã triển khai (Tra cứu chỉ đọc)',
       plannedCapabilities: [
-        'Cấu trúc mô hình Ellipsoid, Datum, CRS và phương pháp chiếu.',
-        'Quản lý kinh tuyến trục, vĩ độ gốc, múi 3° và múi 6°, hệ số tỷ lệ k0, False Easting và False Northing.',
-        'Theo dõi thứ tự trục, đơn vị chiều dài và nguồn gốc xác minh tham số.',
+        'Tra cứu đầy đủ ellipsoid, datum, kinh tuyến trục, vĩ độ gốc, k₀, FE/FN, đơn vị, trục và vùng áp dụng.',
+        'So sánh trực tiếp múi 3° (TM-3, k₀=0.9999) và múi 6° (UTM, k₀=0.9996).',
+        'Tùy chỉnh kinh tuyến trục tự do (CUSTOM) tạm khóa cho đến khi có đối chứng PROJ độc lập.',
       ],
       scientificNotes: [
-        'Không mặc định mọi cấu hình VN-2000 múi 3° hoặc 6° dùng chung một bộ tham số.',
-        'Các cấu hình theo tỉnh/thành chỉ được đưa vào sau khi đối chiếu văn bản/nguồn thẩm quyền và ghi rõ phạm vi áp dụng.',
+        'Không khẳng định preset trùng kinh tuyến trục là cấu hình địa chính chính thức của một tỉnh.',
+        'Phân biệt vùng áp dụng chính thức (area of use) với dải múi danh định (nominal zone).',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa EllipsoidDefinition, DatumDefinition, ProjectionParameters và bộ kiểm định tính hợp lệ cho bán trục lớn, độ dẹt nghịch đảo và hệ số tỷ lệ.',
+        'Đã gắn trực tiếp vào danh mục bất biến CRS_REGISTRY (src/core/geodesy/crsRegistry.ts).',
     },
     helmert: {
       title: 'Chuyển đổi 7 tham số',
       shortDescription:
-        'Hợp đồng chuyển đổi datum 3D (Tx, Ty, Tz, Rx, Ry, Rz, s) với quy ước dấu quay và nguồn gốc tham số.',
+        'Đối chiếu tham số gốc EPSG:6960 (Coordinate Frame) với dạng chuẩn hóa Proj4js (Position Vector) và máy tính hạt nhân địa tâm ECEF.',
       educationalPurpose:
-        'Hỗ trợ người học phân biệt rõ chuyển đổi datum 3 chiều (Bursa-Wolf / Helmert 7 tham số) với phép chiếu bản đồ 2 chiều, đặc biệt là ảnh hưởng của quy ước dấu góc quay.',
-      plannedPhase: 'Phase 02 — Động cơ chuyển đổi tọa độ',
+        'Phân biệt rõ quy ước dấu góc quay (Coordinate Frame vs Position Vector), đổi quy ước vs đảo chiều phép biến đổi, và lõi đại số 3D ECEF của phép chuyển đổi datum.',
+      plannedPhase: 'Phase 02 — Đã triển khai (Học thuật)',
       plannedCapabilities: [
-        'Biểu diễn 3 tham số tịnh tiến (Tx, Ty, Tz), 3 góc quay (Rx, Ry, Rz) và 1 hệ số tỷ lệ (s).',
-        'Xác định rõ datum nguồn, datum đích và chiều biến đổi thuận/nghịch.',
-        'Phân biệt tường minh quy ước Position Vector (EPSG:9606) và Coordinate Frame (EPSG:9607).',
-        'Lưu đơn vị từng tham số, nguồn thẩm quyền, phạm vi áp dụng và epoch quy chiếu.',
+        'Đối chiếu song song tham số gốc EPSG:6960 (EPSG:9607) và chuỗi +towgs84 chuẩn hóa cho Proj4js.',
+        'Hiển thị đơn vị giây cung ↔ radian và ppm ↔ hệ số (1 + s·10⁻⁶).',
+        'Máy tính hạt nhân Helmert góc nhỏ 3D trong hệ địa tâm ECEF (X, Y, Z mét) với nghịch đảo ma trận 3×3 chính xác.',
       ],
       scientificNotes: [
-        'Không mã hóa cứng bộ 7 tham số quốc gia chưa được kiểm chứng trong Phase 00.',
-        'Bộ kiểm định từ chối chạy biến đổi nếu tham số chưa được đánh dấu xác minh nguồn.',
+        'Tách bạch nguồn học thuật EPSG:6960 với nguồn văn bản Quyết định 05/2007/QĐ-BTNMT.',
+        'Hệ địa tâm ECEF (X, Y, Z) hoàn toàn khác tọa độ phẳng chiếu bản đồ (X, Y).',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa Helmert7Parameters, RotationConvention, ParameterProvenance, giao diện HelmertTransformer và kiểm định yêu cầu xác minh nguồn.',
+        'Đã triển khai operationRegistry.ts và helmertKernel.ts thuần TypeScript.',
     },
     map: {
       title: 'Bản đồ',

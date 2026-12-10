@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { PositionSnapshot } from '../domain/models/position.ts';
 import { ROUTES, toHashHref, type RouteId } from './routes.ts';
 import {
   resolveTheme,
@@ -41,6 +42,9 @@ export function App() {
     getSystemPrefersDark,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  // Strictly in-memory handoff from Phase 01 Positioning to Phase 02 Coordinate conversion (never persisted).
+  const [handedOffPosition, setHandedOffPosition] =
+    useState<PositionSnapshot | null>(null);
 
   const resolvedTheme: ResolvedTheme = resolveTheme(
     themePreference,
@@ -112,11 +116,23 @@ export function App() {
         return <HomeScreen messages={messages} onNavigate={handleNavigate} />;
       case 'positioning':
         return (
-          <PositioningScreen messages={messages} onBackHome={goBackOrHome} />
+          <PositioningScreen
+            messages={messages}
+            onBackHome={goBackOrHome}
+            onHandoffToCoordinate={(snapshot) => {
+              setHandedOffPosition(snapshot);
+              handleNavigate('coordinate');
+            }}
+          />
         );
       case 'coordinate':
         return (
-          <CoordinateScreen messages={messages} onBackHome={goBackOrHome} />
+          <CoordinateScreen
+            messages={messages}
+            onBackHome={goBackOrHome}
+            handedOffPosition={handedOffPosition}
+            onClearHandedOffPosition={() => setHandedOffPosition(null)}
+          />
         );
       case 'projection':
         return (

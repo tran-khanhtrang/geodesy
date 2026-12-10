@@ -4,6 +4,23 @@ All notable changes to **TLU Geodesy Lab** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] — 2026-12-10 (Phase 02 — Coordinate Transformation Engine)
+
+### Added
+
+- Installed pinned `proj4@2.23.0` (with bundled TypeScript definitions) isolated strictly behind `ProjEngineAdapter` in `src/core/geodesy/proj4Adapter.ts`.
+- Implemented immutable typed CRS registry (`src/core/geodesy/crsRegistry.ts`) for 8 presets (`EPSG:4326`, `EPSG:4756`, `EPSG:5897`, `EPSG:9209`, `EPSG:3405`, `EPSG:3406`, `EPSG:32648`, `EPSG:32649`) and separate datum operation registry (`src/core/geodesy/operationRegistry.ts`) for `EPSG:6960 — VN-2000 to WGS 84 (2)` (Coordinate Frame, EPSG:9607) with explicit provenance and separate legal note for Decision `05/2007/QĐ-BTNMT`.
+- Implemented pure axis adapter (`src/core/geodesy/axisAdapter.ts`), Helmert normalization & educational 3D ECEF small-angle calculator with exact 3×3 matrix inversion (`src/core/geodesy/helmertKernel.ts`), and validated transformation orchestrator (`src/core/geodesy/transformService.ts`) handling same-CRS identity, same-datum non-Helmert projections, cross-datum `EPSG:6960` transforms, applicability/nominal-zone warnings, extrapolation confirmation guard, and calculation traces.
+- Upgraded **Chuyển đổi tọa độ** (`CoordinateScreen.tsx`) with dynamic geographic/projected inputs (Vietnamese X=Northing / Y=Easting labels), forward/inverse raw-precision swap, stale-result invalidation, `EPSG:5897` vs `EPSG:3405` comparison, copy action, and optional explicit in-memory handoff from Phase 01 Positioning (metadata only; never passing altitude into 2D conversions).
+- Upgraded **Tham số phép chiếu** (`ProjectionScreen.tsx`) with read-only preset inspector, 3° TM vs 6° UTM comparison table, Vietnamese educational notes, and explicitly deferred `CUSTOM` central meridian notice.
+- Upgraded **Chuyển đổi 7 tham số** (`HelmertScreen.tsx`) with side-by-side raw `EPSG:6960` vs normalized Proj4js `+towgs84` inspector and educational ECEF `(X, Y, Z)` calculator.
+- Added `tests/coordinateEngine.test.ts` and `tests/helmertKernel.test.ts` validating all 10 independent `pyproj 3.7.2 / PROJ 9.5.1` fixtures (max projected residual `4.479e-9 m`, max inverse residual `7.818e-9°`), negative-control unnormalized rotation sign test (`0.7543 m` error caught), and ECEF matrix algebra.
+
+### Verification & Open Items
+
+- Phase 02 automated unit tests (10 files / 58 tests), typecheck, lint, production build, and live Chrome verification PASS.
+- Deferred / open gaps documented honestly: (1) custom VN-2000 TM-3 central meridian disabled pending local PROJ reference fixtures; (2) standalone 3D PROJ CLI (`cct`/`pyproj`) ECEF fixture not run on this PC; (3) inherited Phase 01 owner physical Windows 11 PC geolocation check remains open.
+
 ## [0.0.2] — 2026-12-10 (Phase 01 — Geographic Coordinates)
 
 ### Added

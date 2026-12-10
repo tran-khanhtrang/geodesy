@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '..');
@@ -18,7 +18,7 @@ function collectTypeScriptFiles(dir: string): string[] {
   return files;
 }
 
-describe('Phase 00 architectural dependency boundaries', () => {
+describe('Architectural dependency boundaries (Phase 00–02)', () => {
   const pureLayers = [
     join(PROJECT_ROOT, 'src', 'core'),
     join(PROJECT_ROOT, 'src', 'domain'),
@@ -29,7 +29,7 @@ describe('Phase 00 architectural dependency boundaries', () => {
       /from\s+['"]react(?:-dom)?['"]/,
       /from\s+['"][^'"]*\/(?:platform|features|app|shared)\//,
       /from\s+['"]@capacitor\//,
-      /from\s+['"](?:proj4|ol|@turf\/)/,
+      /from\s+['"](?:ol|@turf\/)/,
     ];
     const forbiddenGlobalPatterns = [
       /\bwindow\b/,
@@ -61,7 +61,21 @@ describe('Phase 00 architectural dependency boundaries', () => {
     }
   });
 
-  it('does not include mobile/GIS/reserved Phase 01+ toolchains in Phase 00', () => {
+  it('isolates proj4 strictly inside src/core/geodesy/proj4Adapter.ts', () => {
+    const srcFiles = collectTypeScriptFiles(join(PROJECT_ROOT, 'src'));
+    const proj4Importers = srcFiles
+      .filter((filePath) => {
+        const content = readFileSync(filePath, 'utf8');
+        return /from\s+['"]proj4['"]/.test(content);
+      })
+      .map((filePath) =>
+        relative(PROJECT_ROOT, filePath).replaceAll('\\', '/'),
+      );
+
+    expect(proj4Importers).toEqual(['src/core/geodesy/proj4Adapter.ts']);
+  });
+
+  it('does not include Phase 03+ reserved GIS/PWA/mobile toolchains', () => {
     expect(existsSync(join(PROJECT_ROOT, 'android'))).toBe(false);
 
     const pkg = JSON.parse(
@@ -77,7 +91,6 @@ describe('Phase 00 architectural dependency boundaries', () => {
     };
 
     const forbiddenPackages = [
-      'proj4',
       'ol',
       '@turf/turf',
       '@capacitor/core',
@@ -88,5 +101,6 @@ describe('Phase 00 architectural dependency boundaries', () => {
     for (const pkgName of forbiddenPackages) {
       expect(allDeps[pkgName]).toBeUndefined();
     }
+    expect(allDeps.proj4).toBeDefined();
   });
 });
