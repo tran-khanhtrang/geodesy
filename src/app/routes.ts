@@ -8,7 +8,7 @@ export type FeatureRouteId =
   | 'points'
   | 'settings';
 
-export type RouteId = 'home' | FeatureRouteId;
+export type RouteId = 'home' | FeatureRouteId | 'about';
 
 export interface RouteDefinition {
   readonly id: RouteId;
@@ -75,6 +75,13 @@ export const ROUTES: readonly RouteDefinition[] = [
     hash: '#/settings',
     isFeatureModule: true,
     order: 8,
+  },
+  {
+    id: 'about',
+    path: '/about',
+    hash: '#/about',
+    isFeatureModule: false,
+    order: 9,
   },
 ] as const;
 

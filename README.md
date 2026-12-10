@@ -1,23 +1,36 @@
 # TLU Geodesy Lab — Phòng thực hành Trắc địa
 
-**Version:** `0.0.3` (`v0.0.3 — Coordinate Transformation`)  
-**Author:** Khanh-Trang Tran (Trần Khánh Trang)  
-**Architecture:** PC-first / Web-first / Android-ready  
-**License:** MIT (for original project code)
+**Version:** `0.0.3` (`v0.0.3 — Coordinate Transformation`, dynamically loaded from `package.json`)  
+**Author:** Trần Khánh Trang (Khanh-Trang Tran)  
+**Initiated:** 10/12/2026  
+**Architecture:** PC-first / Web-first / Mobile-ready  
+**License:** MIT (intended license for original project code)  
+**Purpose:** Independent, non-commercial educational software
 
-> TLU Geodesy Lab is a lightweight web-first toolkit for learning and practicing geodesy. It is an independent educational project initiated in December 2026 by Khanh-Trang Tran, inspired by the Geodesy course taught by Assoc. Prof. Dr. Bui Thi Kien Trinh at Thuyloi University, Vietnam.
+> TLU Geodesy Lab is a lightweight web-first toolkit for learning and practicing geodesy. It is an independent, non-commercial educational project initiated on 10/12/2026 by Trần Khánh Trang (Khanh-Trang Tran), inspired by the Geodesy course taught by Assoc. Prof. Dr. Bui Thi Kien Trinh (PGS.TS. Bùi Thị Kiên Trinh), Department of Geodesy and Cartography (Bộ môn Trắc địa – Bản đồ), Thuyloi University (Trường Đại học Thủy lợi), Vietnam.
 >
-> The project starts as a PC browser application and is designed for future Android packaging with a shared TypeScript geodesy engine. It connects classroom knowledge with executable, reproducible software. This is a personal educational project, not an official software product of Thuyloi University.
+> The project starts as a PC browser application and is designed for future mobile packaging with a shared TypeScript geodesy engine. It connects classroom knowledge with executable, reproducible software. This is a personal educational project, not an official software product of Thuyloi University.
 >
 > *Learning Geodesy through Software Engineering.*  
 > *Học Trắc địa thông qua kỹ nghệ phần mềm.*
 
 ---
 
+## Academic Dedication — Lời tri ân học thuật
+
+> *“Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.”*
+
+- **Lecturer:** PGS.TS. Bùi Thị Kiên Trinh
+- **Course:** Trắc địa (Geodesy)
+- **Department:** Bộ môn Trắc địa – Bản đồ
+- **University:** Trường Đại học Thủy lợi (Thuyloi University)
+
+---
+
 ## Independent Project Disclaimer
 
-- **Dự án học tập cá nhân, không phải sản phẩm chính thức của Trường Đại học Thủy lợi.**
-- This toolkit is developed independently for study and practice. It does not copy proprietary code, branding, UI assets, or official university logos, and does not imply institutional endorsement or instructor authorship.
+- **Dự án học tập cá nhân độc lập, phi thương mại — không phải sản phẩm chính thức của Trường Đại học Thủy lợi.**
+- This toolkit is developed independently for study and practice. It does **not** imply official university endorsement or lecturer participation in software development, and does **not** use official university logos or copy proprietary code, branding, or UI assets.
 
 ---
 
@@ -75,7 +88,8 @@ npm run preview
 | 5 | Bản đồ | `#/map` | Placeholder (no map SDK or remote tiles loaded) | Phase 04 |
 | 6 | Tính toán trắc địa | `#/calculator` | Placeholder + `SurveyingCalculator` contract | Phase 03 |
 | 7 | Quản lý điểm đo | `#/points` | Placeholder + `SurveyPoint` model & validation | Phase 04 |
-| 8 | Cài đặt | `#/settings` | **Partial**: Light/Dark/System theme + About/Disclaimer active; default CRS/units/EN deferred | Phase 00 / Later phases |
+| 8 | Cài đặt | `#/settings` | **Partial**: Light/Dark/System theme + link to dedicated About page (`#/about`); default CRS/units/EN deferred | Phase 00 / Later phases |
+| — | Giới thiệu & Lời tri ân (About) | `#/about` | **Implemented**: Dedicated About page accessible from Settings and Footer, dynamic version from `package.json`, academic dedication & non-endorsement disclaimer | Change Request (v0.0.3) |
 
 - Default UI language: **Vietnamese (`vi`)** with centralized strings in `src/shared/i18n/` prepared for future English localization.
 - All coordinate transformations run **locally in the browser** via pinned `proj4@2.23.0` isolated behind `src/core/geodesy/proj4Adapter.ts` (zero backend, zero external runtime lookup, zero telemetry).

@@ -1,3 +1,7 @@
+import {
+  APP_VERSION,
+  APP_VERSION_BADGE,
+} from '../../app/version.ts';
 import type { MessageCatalog } from './types.ts';
 
 export const viCatalog: MessageCatalog = {
@@ -7,12 +11,12 @@ export const viCatalog: MessageCatalog = {
     vietnameseName: 'Phòng thực hành Trắc địa',
     fullTitle: 'TLU Geodesy Lab — Phòng thực hành Trắc địa',
     subtitle: 'Geodesy Learning Toolkit',
-    versionBadge: 'v0.0.3 — Coordinate Transformation',
-    versionNumber: '0.0.3',
+    versionBadge: APP_VERSION_BADGE,
+    versionNumber: APP_VERSION,
     sloganEn: 'Learning Geodesy through Software Engineering.',
     sloganVi: 'Học Trắc địa thông qua kỹ nghệ phần mềm.',
     phaseTag: 'Phase 02 — Động cơ chuyển đổi tọa độ',
-    architectureTag: 'PC-first / Web-first / Android-ready',
+    architectureTag: 'PC-first / Web-first / Mobile-ready',
   },
   nav: {
     skipToContent: 'Chuyển đến nội dung chính',
@@ -106,6 +110,48 @@ export const viCatalog: MessageCatalog = {
       'Khởi đầu trên trình duyệt PC (Windows 11); sẵn sàng đóng gói Android qua Capacitor ở Phase 06 (App ID dự kiến: vn.khanhtrang.tlugeodesylab).',
     licenseLabel: 'Giấy phép mã nguồn gốc',
     licenseValue: 'MIT License (bảo toàn thông báo bản quyền của các thư viện bên thứ ba).',
+    openAboutPageLabel: 'Mở trang Giới thiệu & Lời tri ân →',
+  },
+  about: {
+    title: 'Giới thiệu & Lời tri ân học thuật',
+    subtitle:
+      'Thông tin dự án phần mềm giáo dục độc lập, nguồn cảm hứng học thuật và tuyên bố minh bạch.',
+    footerLinkLabel: 'Giới thiệu',
+    backToSettings: 'Quay lại Cài đặt',
+    dedicationHeading: 'Lời tri ân học thuật',
+    dedicationText:
+      'Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
+    inspirationHeading: 'Nguồn cảm hứng học thuật',
+    lecturerLabel: 'Giảng viên',
+    lecturerValue: 'PGS.TS. Bùi Thị Kiên Trinh',
+    courseLabel: 'Học phần',
+    courseValue: 'Trắc địa (Geodesy)',
+    departmentLabel: 'Bộ môn',
+    departmentValue: 'Bộ môn Trắc địa – Bản đồ',
+    universityLabel: 'Trường',
+    universityValue: 'Trường Đại học Thủy lợi (Thuyloi University)',
+    projectInfoHeading: 'Thông tin dự án',
+    applicationLabel: 'Ứng dụng',
+    vietnameseNameLabel: 'Tên tiếng Việt',
+    versionLabel: 'Phiên bản hiện tại',
+    authorLabel: 'Tác giả',
+    authorValue: 'Trần Khánh Trang (Khanh-Trang Tran)',
+    initiationDateLabel: 'Ngày khởi tạo dự án',
+    initiationDateValue: '10/12/2026',
+    mottoLabel: 'Khẩu hiệu',
+    mottoValue: 'Learning Geodesy through Software Engineering',
+    architectureLabel: 'Kiến trúc',
+    architectureValue: 'PC-first / Web-first / Mobile-ready',
+    licenseLabel: 'Giấy phép dự kiến',
+    licenseValue: 'MIT',
+    purposeLabel: 'Mục đích',
+    purposeValue:
+      'Phần mềm giáo dục độc lập, phi thương mại (Independent, non-commercial educational software)',
+    disclaimerHeading: 'Tuyên bố độc lập & minh bạch',
+    disclaimerBody:
+      'Đây là dự án học tập cá nhân độc lập, phi thương mại — không phải sản phẩm chính thức của Trường Đại học Thủy lợi, không ngụ ý sự bảo trợ hay xác nhận chính thức của nhà trường, và không ngụ ý giảng viên tham gia phát triển mã nguồn phần mềm.',
+    logoNotice:
+      'Ứng dụng sử dụng biểu trưng hình học trắc địa nguyên bản và không sử dụng logo chính thức của Trường Đại học Thủy lợi khi chưa được phép.',
   },
   routeTitles: {
     home: 'Tổng quan',
@@ -117,6 +163,7 @@ export const viCatalog: MessageCatalog = {
     calculator: 'Tính toán trắc địa',
     points: 'Quản lý điểm đo',
     settings: 'Cài đặt',
+    about: 'Giới thiệu',
   },
   features: {
     positioning: {

@@ -8,6 +8,7 @@ interface SettingsScreenProps {
   readonly resolvedTheme: ResolvedTheme;
   readonly onThemeChange: (preference: ThemePreference) => void;
   readonly onBackHome: () => void;
+  readonly onOpenAbout: () => void;
 }
 
 const THEME_OPTIONS: readonly ThemePreference[] = ['light', 'dark', 'system'];
@@ -18,6 +19,7 @@ export function SettingsScreen({
   resolvedTheme,
   onThemeChange,
   onBackHome,
+  onOpenAbout,
 }: SettingsScreenProps) {
   const { settings, app, status } = messages;
 
@@ -174,6 +176,19 @@ export function SettingsScreen({
               <dd>{settings.licenseValue}</dd>
             </div>
           </dl>
+
+          <div className="action-row">
+            <a
+              href="#/about"
+              className="btn btn--primary btn--link"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenAbout();
+              }}
+            >
+              {settings.openAboutPageLabel}
+            </a>
+          </div>
         </article>
       </div>
     </section>

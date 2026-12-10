@@ -23,6 +23,7 @@ import { MapScreen } from '../features/map/MapScreen.tsx';
 import { CalculatorScreen } from '../features/calculator/CalculatorScreen.tsx';
 import { PointsScreen } from '../features/points/PointsScreen.tsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.tsx';
+import { AboutScreen } from '../features/about/AboutScreen.tsx';
 
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) {
@@ -156,6 +157,15 @@ export function App() {
             resolvedTheme={resolvedTheme}
             onThemeChange={handleThemeChange}
             onBackHome={goBackOrHome}
+            onOpenAbout={() => handleNavigate('about')}
+          />
+        );
+      case 'about':
+        return (
+          <AboutScreen
+            messages={messages}
+            onBackHome={goBackOrHome}
+            onOpenSettings={() => handleNavigate('settings')}
           />
         );
     }
@@ -209,7 +219,9 @@ export function App() {
 
         <nav className="sidebar__nav" aria-label={messages.nav.primaryNavigationLabel}>
           <ul className="nav-list">
-            {ROUTES.map((route) => {
+            {ROUTES.filter(
+              (route) => route.id === 'home' || route.isFeatureModule,
+            ).map((route) => {
               const isActive = route.id === routeId;
               const label =
                 route.id === 'home'
@@ -303,9 +315,26 @@ export function App() {
         </main>
 
         <footer className="app-footer">
-          <span>
-            {messages.app.name} ({messages.app.versionBadge})
-          </span>
+          <div className="app-footer__left">
+            <span>
+              {messages.app.name} ({messages.app.versionBadge})
+            </span>
+            <a
+              href={toHashHref('about')}
+              className={
+                routeId === 'about'
+                  ? 'footer-link footer-link--active'
+                  : 'footer-link'
+              }
+              aria-current={routeId === 'about' ? 'page' : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                handleNavigate('about');
+              }}
+            >
+              {messages.about.footerLinkLabel}
+            </a>
+          </div>
           <span>{messages.settings.disclaimerValue}</span>
         </footer>
       </div>

@@ -47,5 +47,10 @@ describe('Hash routing and 8-module navigation registry', () => {
       recognized: false,
       normalizedPath: '/unknown-screen',
     });
+    expect(parseHashRoute('#/about')).toEqual({
+      routeId: 'about',
+      recognized: true,
+      normalizedPath: '/about',
+    });
   });
 });

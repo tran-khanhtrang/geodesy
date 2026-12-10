@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FEATURE_ROUTES, ROUTES } from '../src/app/routes.ts';
+import { APP_VERSION } from '../src/app/version.ts';
 import { DEFAULT_LOCALE, getMessages } from '../src/shared/i18n/index.ts';
 
 describe('Vietnamese localization catalog and required identity copy', () => {
@@ -12,7 +15,7 @@ describe('Vietnamese localization catalog and required identity copy', () => {
     }
 
     for (const featureRoute of FEATURE_ROUTES) {
-      if (featureRoute.id === 'home') continue;
+      if (featureRoute.id === 'home' || featureRoute.id === 'about') continue;
       const copy = vi.features[featureRoute.id];
       expect(copy.title.trim().length).toBeGreaterThan(0);
       expect(copy.educationalPurpose.trim().length).toBeGreaterThan(0);
@@ -21,15 +24,40 @@ describe('Vietnamese localization catalog and required identity copy', () => {
     }
   });
 
-  it('includes mandatory Phase 00 notices, attribution, and independent disclaimer', () => {
+  it('loads application version dynamically from package.json and includes mandatory attribution, dedication, and disclaimer', () => {
+    const pkg = JSON.parse(
+      readFileSync(
+        resolve(import.meta.dirname, '..', 'package.json'),
+        'utf8',
+      ),
+    ) as { version: string };
+
     const vi = getMessages('vi');
+    expect(APP_VERSION).toBe(pkg.version);
+    expect(vi.app.versionNumber).toBe(pkg.version);
+    expect(vi.app.versionBadge).toBe(
+      `v${pkg.version} — Coordinate Transformation`,
+    );
     expect(vi.app.fullTitle).toBe('TLU Geodesy Lab — Phòng thực hành Trắc địa');
-    expect(vi.app.versionBadge).toBe('v0.0.3 — Coordinate Transformation');
     expect(vi.status.underDevelopment).toBe('Chức năng đang được phát triển.');
     expect(vi.settings.authorValue).toContain('Khanh-Trang Tran');
     expect(vi.settings.inspirationValue).toContain('PGS.TS. Bùi Thị Kiên Trinh');
     expect(vi.settings.disclaimerValue).toBe(
       'Dự án học tập cá nhân, không phải sản phẩm chính thức của Trường Đại học Thủy lợi.',
     );
+
+    // About page & academic dedication verification
+    expect(vi.about.dedicationText).toBe(
+      'Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
+    );
+    expect(vi.about.lecturerValue).toBe('PGS.TS. Bùi Thị Kiên Trinh');
+    expect(vi.about.courseValue).toBe('Trắc địa (Geodesy)');
+    expect(vi.about.departmentValue).toBe('Bộ môn Trắc địa – Bản đồ');
+    expect(vi.about.universityValue).toBe(
+      'Trường Đại học Thủy lợi (Thuyloi University)',
+    );
+    expect(vi.about.initiationDateValue).toBe('10/12/2026');
+    expect(vi.about.architectureValue).toBe('PC-first / Web-first / Mobile-ready');
+    expect(vi.about.licenseValue).toBe('MIT');
   });
 });

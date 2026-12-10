@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.0.3] — 2026-12-10 (Phase 02 — Coordinate Transformation Engine)
 
-### Added
+### Added (Change Request — About Page & Academic Dedication)
+
+- Added dedicated About & Academic Dedication page (`#/about`, `src/features/about/AboutScreen.tsx`), accessible from both **Cài đặt** (`#/settings`) and the persistent application footer.
+- Loaded application version dynamically from `package.json` via `src/app/version.ts` (single source of truth for topbar, sidebar, footer, Settings, and About page) without adding dependencies or modifying any scientific algorithms.
+- Added the Vietnamese academic dedication to PGS.TS. Bùi Thị Kiên Trinh and Bộ môn Trắc địa – Bản đồ (Trường Đại học Thủy lợi), full project metadata (initiation date `10/12/2026`, `PC-first / Web-first / Mobile-ready`, MIT, non-commercial educational purpose), and explicit non-endorsement / no-official-logo disclaimer in both the About page and `README.md`.
+- Added regression unit tests covering `#/about` routing, dynamic version synchronization with `package.json`, and dedication/disclaimer strings.
+
+### Added (Phase 02 — Coordinate Engine)
 
 - Installed pinned `proj4@2.23.0` (with bundled TypeScript definitions) isolated strictly behind `ProjEngineAdapter` in `src/core/geodesy/proj4Adapter.ts`.
 - Implemented immutable typed CRS registry (`src/core/geodesy/crsRegistry.ts`) for 8 presets (`EPSG:4326`, `EPSG:4756`, `EPSG:5897`, `EPSG:9209`, `EPSG:3405`, `EPSG:3406`, `EPSG:32648`, `EPSG:32649`) and separate datum operation registry (`src/core/geodesy/operationRegistry.ts`) for `EPSG:6960 — VN-2000 to WGS 84 (2)` (Coordinate Frame, EPSG:9607) with explicit provenance and separate legal note for Decision `05/2007/QĐ-BTNMT`.

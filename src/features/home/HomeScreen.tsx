@@ -49,7 +49,7 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
 
         <div className="module-grid">
           {FEATURE_ROUTES.map((route) => {
-            if (route.id === 'home') {
+            if (route.id === 'home' || route.id === 'about') {
               return null;
             }
             const feature = messages.features[route.id];
