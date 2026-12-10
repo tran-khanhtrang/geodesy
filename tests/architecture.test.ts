@@ -61,7 +61,7 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
     }
   });
 
-  it('isolates proj4 strictly inside src/core/geodesy/proj4Adapter.ts', () => {
+  it('isolates proj4 strictly inside proj4Adapter.ts and geographiclib-geodesic inside geodesicAdapter.ts', () => {
     const srcFiles = collectTypeScriptFiles(join(PROJECT_ROOT, 'src'));
     const proj4Importers = srcFiles
       .filter((filePath) => {
@@ -73,9 +73,20 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
       );
 
     expect(proj4Importers).toEqual(['src/core/geodesy/proj4Adapter.ts']);
+
+    const geodImporters = srcFiles
+      .filter((filePath) => {
+        const content = readFileSync(filePath, 'utf8');
+        return /from\s+['"]geographiclib-geodesic['"]/.test(content);
+      })
+      .map((filePath) =>
+        relative(PROJECT_ROOT, filePath).replaceAll('\\', '/'),
+      );
+
+    expect(geodImporters).toEqual(['src/core/geodesy/geodesicAdapter.ts']);
   });
 
-  it('does not include Phase 03+ reserved GIS/PWA/mobile toolchains', () => {
+  it('does not include Phase 04+ reserved GIS/PWA/mobile toolchains', () => {
     expect(existsSync(join(PROJECT_ROOT, 'android'))).toBe(false);
 
     const pkg = JSON.parse(
@@ -102,5 +113,6 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
       expect(allDeps[pkgName]).toBeUndefined();
     }
     expect(allDeps.proj4).toBeDefined();
+    expect(allDeps['geographiclib-geodesic']).toBeDefined();
   });
 });

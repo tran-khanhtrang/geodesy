@@ -15,7 +15,7 @@ export const viCatalog: MessageCatalog = {
     versionNumber: APP_VERSION,
     sloganEn: 'Learning Geodesy through Software Engineering.',
     sloganVi: 'Học Trắc địa thông qua kỹ nghệ phần mềm.',
-    phaseTag: 'Phase 02 — Động cơ chuyển đổi tọa độ',
+    phaseTag: 'Phase 03 — Máy tính trắc địa',
     architectureTag: 'PC-first / Web-first / Mobile-ready',
   },
   nav: {
@@ -34,6 +34,7 @@ export const viCatalog: MessageCatalog = {
     foundationActive: 'Đang hoạt động (Phase 00)',
     phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Chờ đo thực tế PC',
     phase02ValidatedActive: 'Phase 02 — Đã kiểm chứng PROJ 9.5.1',
+    phase03ValidatedActive: 'Phase 03 — Đã kiểm chứng PROJ 9.5.1',
     plannedBadgePrefix: 'Kế hoạch',
     noFakeDataNotice:
       'Các phân hệ chưa triển khai không hiển thị số liệu đo giả lập và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
@@ -267,23 +268,23 @@ export const viCatalog: MessageCatalog = {
     calculator: {
       title: 'Tính toán trắc địa',
       shortDescription:
-        'Tính khoảng cách, góc phương vị, chu vi/diện tích đa giác, chênh cao và tra cứu mảnh bản đồ 1:1.000.000.',
+        'Tra cứu danh pháp mảnh 1:1.000.000 (QCVN 75), tính khoảng cách–phương vị, chu vi–diện tích đa giác, chênh cao và bài toán thuận (phẳng & ellipsoid WGS 84).',
       educationalPurpose:
-        'Cung cấp các công cụ tính toán cơ bản bám sát bài tập học phần Trắc địa, giúp đối chiếu công thức lý thuyết với kết quả số.',
-      plannedPhase: 'Phase 03 — Máy tính trắc địa',
+        'Thực hành 5 bài toán cốt lõi của học phần Trắc địa với tách biệt nghiêm ngặt giữa hình học phẳng lưới chiếu và trắc địa trên ellipsoid WGS 84.',
+      plannedPhase: 'Phase 03 — Đã triển khai & đối chứng PROJ 9.5.1',
       plannedCapabilities: [
-        'Tính khoảng cách giữa hai điểm (phân biệt khoảng cách trắc địa trên ellipsoid và khoảng cách phẳng).',
-        'Tính góc phương vị thực/trắc địa và góc định hướng lưới chiếu.',
-        'Tính chu vi và diện tích đa giác từ danh sách đỉnh tọa độ.',
-        'Chuyển đổi định dạng tọa độ và tính chênh cao giữa hai mốc.',
-        'Xác định danh pháp mảnh bản đồ, trọng tâm là hệ thống mảnh bản đồ tỷ lệ 1:1.000.000.',
+        'Xác định danh pháp mảnh bản đồ 1:1.000.000 vùng Phụ lục F QCVN 75:2023/BTNMT (đai B–F, cột 47–50), kèm sơ đồ lưới SVG và tra cứu ngược.',
+        'Tính khoảng cách và góc phương vị (phẳng lưới chiếu & ellipsoid WGS 84 qua GeographicLib).',
+        'Tính chu vi và diện tích đa giác đơn (Shoelace phẳng có kiểm tra tự cắt & đa giác trắc địa cục bộ WGS 84).',
+        'Tính chênh cao ΔH = H_B − H_A yêu cầu xác nhận cùng hệ quy chiếu độ cao.',
+        'Tính tọa độ điểm mới (bài toán thuận phẳng và ellipsoid WGS 84).',
       ],
       scientificNotes: [
-        'Mọi kết quả tính toán phải ghi rõ hệ quy chiếu, phương pháp tính và đơn vị đo.',
-        'Độ chính xác chữ số hiển thị (IEEE-754 binary64) luôn khác với độ chính xác thực tế của phép đo ngoài thực địa.',
+        'Phân biệt khoảng cách lưới chiếu, khoảng cách trắc địa trên ellipsoid và khoảng cách địa hình thực tế.',
+        'Không tính khoảng cách Euclid hay diện tích Shoelace m² trực tiếp trên độ góc kinh/vĩ độ.',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa giao diện SurveyingCalculator phân tách DistanceComputationMethod, AzimuthKind, MapSheetStandard và stub từ chối tính giả.',
+        'Đã triển khai 5 mô-đun thuần TypeScript (mapSheets, planarSurvey, geodesicAdapter, polygonSurvey, elevationDifference) với GeographicLib cô lập.',
     },
     points: {
       title: 'Quản lý điểm đo',

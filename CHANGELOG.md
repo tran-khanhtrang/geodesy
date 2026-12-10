@@ -4,6 +4,21 @@ All notable changes to **TLU Geodesy Lab** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4] — 2026-12-10 (Phase 03 — Surveying Calculator)
+
+### Added
+
+- Installed pinned `geographiclib-geodesic@2.2.0` (MIT license, bundled TypeScript declarations) isolated strictly inside `src/core/geodesy/geodesicAdapter.ts`.
+- Implemented five pure surveying calculator core modules:
+  - `src/core/geodesy/mapSheets.ts`: 1:1,000,000 map sheet identification (`B–F`, `47–50` per QCVN 75:2023/BTNMT Appendix F; VN-2000 direct + explicit WGS 84→VN-2000 conversion via Phase 02 `EPSG:6960`, exact boundary adjoining sheets, `0.0001°` near-boundary warning, reverse code lookup).
+  - `src/core/geodesy/geodesicAdapter.ts`: WGS 84 ellipsoidal inverse, direct (20 000 km educational cap, `[-180, 180)` longitude normalization), and polygon geodesic solver with coincident/antipodal/pole safeguards.
+  - `src/core/geodesy/planarSurvey.ts`: Projected CRS / local Cartesian distance, grid azimuth (`formatAzimuthDms` without N/S/E/W suffixes), direct point calculation, and cross-CRS/geographic rejection.
+  - `src/core/geodesy/polygonSurvey.ts`: Planar simple polygon (shifted origin + Kahan summation, self-intersection & collinear overlap rejection, closing-vertex normalization) and local WGS 84 geodesic polygon (`|φ| ≤ 60°`, `≤ 2°` span, no antimeridian crossing).
+  - `src/core/geodesy/elevationDifference.ts`: `ΔH = H_B − H_A` requiring explicit shared vertical reference selection and confirmation.
+- Activated **6. Tính toán trắc địa** (`CalculatorScreen.tsx` + 5 dedicated tab components) with accessible SVG schematics (1:1,000,000 regional grid `B–F × 47–50` and equal-unit planar polygon schematic), strict Phase 01/02 decimal validation, stale-result invalidation, optional Phase 01 in-memory handoff, and deliberate clipboard copy.
+- Added `tests/mapSheets.test.ts` and `tests/surveyingCalculators.test.ts` covering all 10 map-sheet fixtures, 6 independent `pyproj 3.7.2 / PROJ 9.5.1` geodesic fixtures (`0.000e+0 m` max inverse distance error, `0.000e+0 m²` geodesic polygon area error), 12 analytical planar/elevation fixtures, and negative controls.
+- Created `docs/CHAPTER_04_EVIDENCE.md` and updated `docs/GEODESY_NOTES.md`, `docs/VALIDATION_PLAN.md`, `docs/VALIDATION_REPORT.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md` (ADR-009), and `README.md`.
+
 ## [0.0.3] — 2026-12-10 (Phase 02 — Coordinate Transformation Engine)
 
 ### Added (Change Request — About Page & Academic Dedication)

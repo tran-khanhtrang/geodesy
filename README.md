@@ -1,6 +1,6 @@
 # TLU Geodesy Lab — Phòng thực hành Trắc địa
 
-**Version:** `0.0.3` (`v0.0.3 — Coordinate Transformation`, dynamically loaded from `package.json`)  
+**Version:** `0.0.4` (`v0.0.4 — Surveying Calculator`, dynamically loaded from `package.json`)  
 **Author:** Trần Khánh Trang (Khanh-Trang Tran)  
 **Initiated:** 10/12/2026  
 **Architecture:** PC-first / Web-first / Mobile-ready  
@@ -76,23 +76,23 @@ npm run preview
 
 ---
 
-## Current Feature Status (Phase 02 — `v0.0.3`)
+## Current Feature Status (Phase 03 — `v0.0.4`)
 
 | # | Module (Vietnamese) | Route | Current Status | Planned / Next Milestone |
 |---|---|---|---|---|
 | 0 | Tổng quan (Home) | `#/` | **Implemented** (dashboard shell, 8 cards) | Phase 00 (Verified) |
-| 1 | Định vị (GPS/GNSS) | `#/positioning` | **Implemented (Phase 01)**: Browser Geolocation, DD→DMS, manual entry, optional in-memory handoff to Coordinate screen; **outstanding owner check: real Windows 11 PC location** | Real PC owner check (inherited from `SP-0002`) |
-| 2 | Chuyển đổi tọa độ | `#/coordinate` | **Implemented (Phase 02)**: 8 EPSG presets (`4326, 4756, 5897, 9209, 3405, 3406, 32648, 32649`), `EPSG:6960` educational datum operation, forward/inverse, X/Y Vietnamese labels, trace, warnings, `5897` vs `3405` comparison; verified vs 10 PROJ 9.5.1 fixtures (`max 4.48e-9 m`) | Phase 02 computational checks PASS |
-| 3 | Tham số phép chiếu | `#/projection` | **Implemented (Phase 02)**: Read-only inspector for 8 presets, 3° TM vs 6° UTM comparison, learning notes; custom central meridian (`CUSTOM`) intentionally deferred pending local PROJ fixtures | Custom CM deferred |
-| 4 | Chuyển đổi 7 tham số | `#/helmert` | **Implemented (Phase 02)**: Side-by-side raw `EPSG:6960` (Coordinate Frame) vs normalized Proj4js `+towgs84` (Position Vector) inspector + educational ECEF 3D small-angle calculator (matrix inverse) | 1 independent PROJ 9.5.1 ECEF benchmark verified (limited single-point scope) |
+| 1 | Định vị (GPS/GNSS) | `#/positioning` | **Implemented (Phase 01)**: Browser Geolocation, DD→DMS, manual entry, optional in-memory handoff; **outstanding owner check: real Windows 11 PC location** | Real PC owner check (inherited from `SP-0002`) |
+| 2 | Chuyển đổi tọa độ | `#/coordinate` | **Implemented (Phase 02)**: 8 EPSG presets, `EPSG:6960` educational datum operation, forward/inverse, trace, `5897` vs `3405` comparison; verified vs 10 PROJ 9.5.1 fixtures | Phase 02 PASS |
+| 3 | Tham số phép chiếu | `#/projection` | **Implemented (Phase 02)**: Read-only inspector for 8 presets, 3° TM vs 6° UTM comparison; `CUSTOM` central meridian deferred pending PROJ fixtures | Custom CM deferred |
+| 4 | Chuyển đổi 7 tham số | `#/helmert` | **Implemented (Phase 02)**: Raw `EPSG:6960` vs normalized `+towgs84` inspector + educational ECEF 3D calculator | 1 independent PROJ 9.5.1 ECEF benchmark verified (limited single-point scope) |
 | 5 | Bản đồ | `#/map` | Placeholder (no map SDK or remote tiles loaded) | Phase 04 |
-| 6 | Tính toán trắc địa | `#/calculator` | Placeholder + `SurveyingCalculator` contract | Phase 03 |
+| 6 | Tính toán trắc địa | `#/calculator` | **Implemented (Phase 03)**: 5 tabs — 1:1,000,000 map sheets (QCVN 75:2023 Appendix F + schematic SVG), planar/WGS 84 distance & azimuth (`geographiclib-geodesic@2.2.0`), planar/geodesic polygon area & perimeter, shared-reference elevation difference, planar/WGS 84 direct point | Phase 03 computational & Chrome UI PASS |
 | 7 | Quản lý điểm đo | `#/points` | Placeholder + `SurveyPoint` model & validation | Phase 04 |
 | 8 | Cài đặt | `#/settings` | **Partial**: Light/Dark/System theme + link to dedicated About page (`#/about`); default CRS/units/EN deferred | Phase 00 / Later phases |
-| — | Giới thiệu & Lời tri ân (About) | `#/about` | **Implemented**: Dedicated About page accessible from Settings and Footer, dynamic version from `package.json`, academic dedication & non-endorsement disclaimer | Change Request (v0.0.3) |
+| — | Giới thiệu & Lời tri ân (About) | `#/about` | **Implemented**: Dedicated About page accessible from Settings and Footer, dynamic version from `package.json`, academic dedication & non-endorsement disclaimer | Verified |
 
 - Default UI language: **Vietnamese (`vi`)** with centralized strings in `src/shared/i18n/` prepared for future English localization.
-- All coordinate transformations run **locally in the browser** via pinned `proj4@2.23.0` isolated behind `src/core/geodesy/proj4Adapter.ts` (zero backend, zero external runtime lookup, zero telemetry).
+- All coordinate transformations (`proj4@2.23.0`) and ellipsoidal geodesics (`geographiclib-geodesic@2.2.0`) run **locally in the browser** behind pure core adapters (zero backend, zero runtime network calls, zero telemetry).
 - Unimplemented modules display **“Chức năng đang được phát triển.”** and never fabricate coordinates, elevations, or calculation results.
 
 ---
@@ -104,7 +104,8 @@ npm run preview
 - [docs/GEODESY_NOTES.md](docs/GEODESY_NOTES.md) — Living course notebook with explicit verification status
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Phases 00–07 and owner approval gates
 - [docs/VALIDATION_PLAN.md](docs/VALIDATION_PLAN.md) — Authoritative benchmark & numerical verification plan
-- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Observed Phase 02 PROJ 9.5.1 2D and 3D ECEF validation report & limitations
+- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Observed Phase 02–03 PROJ 9.5.1 validation report & limitations
+- [docs/CHAPTER_04_EVIDENCE.md](docs/CHAPTER_04_EVIDENCE.md) — Vietnamese reproducible examples and Chapter 4 report evidence guide
 - [docs/DECISIONS.md](docs/DECISIONS.md) — Architectural Decision Records (ADRs)
 - [CHANGELOG.md](CHANGELOG.md) — Version history
 
@@ -115,7 +116,7 @@ npm run preview
 - **Phase 00 (Completed — `SP-0001` `VALID`):** PC/Web Foundation — Vite + React + strict TypeScript shell, hash routing, Light/Dark/System themes, pure domain/core contracts, tests, and docs.
 - **Phase 01 (Implemented — `v0.0.2`, `SP-0002` `PARTIAL`):** Geographic Coordinates & PC Browser Geolocation (awaiting owner real Windows 11 PC location verification).
 - **Phase 02 (Implemented — `v0.0.3`, `SP-0003` `PARTIAL`):** Coordinate Engine — pinned `proj4@2.23.0` isolated behind adapter, 8 CRS presets, `EPSG:6960` educational datum operation, Projection & Helmert inspectors + educational ECEF calculator; 10 2D fixtures and 1 3D ECEF benchmark verified against PROJ 9.5.1 (overall savepoint remains `PARTIAL` while inherited Phase 01 real PC geolocation check remains open, and the single 3D benchmark does not establish comprehensive 3D validation).
-- **Phase 03:** Surveying Calculator (geodesic vs planar distance, azimuth vs grid bearing, polygon area/perimeter, elevation difference, 1:1,000,000 map sheets).
+- **Phase 03 (Implemented — `v0.0.4`, `SP-0004` `PARTIAL`):** Surveying Calculator — 5 operational tabs (QCVN 75 1:1,000,000 map sheets, planar & WGS 84 geodesic distance/azimuth via isolated `geographiclib-geodesic@2.2.0`, planar/geodesic polygon perimeter & area, shared-reference elevation difference, planar/WGS 84 direct point); computational checks PASS (overall savepoint remains `PARTIAL` while inherited Phase 01 real PC check and owner manual checks remain open).
 - **Phase 04:** Web GIS (OpenLayers map, survey points, IndexedDB, GeoJSON/KML/CSV).
 - **Phase 05:** PWA / Mobile Web (installability, offline shell/calculation; offline maps evaluated separately).
 - **Phase 06:** Android Packaging via Capacitor (`webDir: dist`, reserved ID `vn.khanhtrang.tlugeodesylab`).

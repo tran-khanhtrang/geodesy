@@ -22,7 +22,7 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 | **3. Tham số phép chiếu** | **Phase 02 implemented:** Read-only preset inspector, 3° TM vs 6° UTM comparison table, Vietnamese educational notes | Custom VN-2000 TM-3 central meridian (`CUSTOM`) deferred until local PROJ reference fixtures exist; verified provincial mapping table |
 | **4. Chuyển đổi 7 tham số** | **Phase 02 implemented:** Read-only side-by-side raw `EPSG:6960` (Coordinate Frame) vs normalized Proj4js `+towgs84` (Position Vector) inspector + educational ECEF 3D small-angle calculator with exact 3×3 matrix inversion | Custom national 7-param presets, standalone 3D PROJ CLI verification fixture |
 | **5. Bản đồ** | Placeholder screen (no map library or remote tiles) | OpenLayers canvas, markers/polylines/polygons, GeoJSON/KML, offline assessment (Phase 04) |
-| **6. Tính toán trắc địa** | Placeholder screen, `SurveyingCalculator` contract separating geodesic/planar & azimuth/bearing | Numerical calculators & 1:1,000,000 map sheet nomenclature (Phase 03) |
+| **6. Tính toán trắc địa** | **Phase 03 implemented (5 tabs):** (1) 1:1,000,000 map sheet identification (`B–F / 47–50`, QCVN 75:2023 Appendix F + schematic SVG + reverse code lookup), (2) planar & WGS 84 geodesic distance/azimuth, (3) planar simple polygon (origin-shifted Kahan Shoelace + self-intersection rejection + local equal-unit SVG) & local WGS 84 geodesic polygon, (4) shared-reference elevation difference, (5) planar & WGS 84 geodesic direct point calculation | 1:500,000 and smaller scale map sheets; terrain/slope/levelling network adjustments; global/antimeridian geodesic polygons |
 | **7. Quản lý điểm đo** | Placeholder screen, `SurveyPoint` model & CRS-consistency validation | Local IndexedDB CRUD, CSV/KML/GeoJSON import/export (Phase 04) |
 | **8. Cài đặt** | Working Light/Dark/System theme switcher, i18n readiness info, About & independent disclaimer | English translation toggle, default CRS/projection/unit settings (Later phases) |
 
@@ -36,13 +36,11 @@ Deliver a clean, runnable, desktop-first Web foundation (`v0.0.1`) that establis
 - All unimplemented capabilities visibly show **“Chức năng đang được phát triển.”** and never output fake measurements or calculations.
 - `src/core/` and `src/domain/` contain zero React, DOM, browser API, or mobile SDK dependencies.
 
-## 4. Explicit Non-Goals for Phase 00–02
+## 4. Explicit Non-Goals for Phase 00–03
 
-The following remain excluded through Phase 02:
+The following remain excluded through Phase 03:
 
-- HN-72, global CRS catalogs, vertical/orthometric height datum conversions, batch file imports, or coordinate persistence.
-- Auto-selecting a province or inferring a local VN-2000 zone from GPS coordinates.
-- Surveying calculator features (distance, azimuth, polygon area/perimeter, elevation difference, 1:1,000,000 map sheets — Phase 03).
-- Installing OpenLayers, Turf.js, IndexedDB wrappers, PWA/Service Worker tooling, Capacitor, Android SDK, JDK, or Gradle.
-- Backend servers, Python runtime dependencies, accounts, authentication, cloud storage, analytics, advertising, telemetry, AI services, or paid APIs.
-- Copying official university logos, iGeoTrans X Lite UI layouts, or proprietary assets.
+- 1:500,000 or smaller scale map sheet subdivisions, official topographic map production, or national sovereignty/coverage claims.
+- Terrain distance corrections, geoid height models, levelling loop closures, or cadastral parcel certification.
+- Web GIS map tiles (`OpenLayers`), Turf.js, IndexedDB survey point database, CSV/KML/GeoJSON file import/export (Phase 04).
+- PWA/Service Worker offline installation (Phase 05), Capacitor/Android/iOS native packaging (Phase 06), backend servers, login, telemetry, or AI integration.

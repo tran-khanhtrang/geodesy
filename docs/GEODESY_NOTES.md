@@ -82,11 +82,31 @@
 
 ---
 
-## 7. Surveying Calculations & Map Sheet Nomenclature `[UNVERIFIED — FORMULAS TO BE VERIFIED BEFORE PHASE 03]`
+## 7. Surveying Calculations & Map Sheet Nomenclature (Phase 03) `[VERIFIED COMPUTATIONAL FORMULAS]`
 
-- **Distance:** Distinguish ellipsoidal geodesic distance (curved surface, e.g., Vincenty/Karney) from planar projected distance (subject to map projection scale distortion).
-- **Azimuth vs. Grid Bearing:** Distinguish true/geodetic azimuth (relative to true geodetic North) from grid bearing (relative to grid North; differs by meridian convergence \(\gamma\)).
-- **1:1,000,000 International Map Sheet System:** Standard latitude bands (`4°`, letters `A–V` from Equator with `N`/`S` hemisphere) and longitude columns (`6°`, numbered `1–60` starting from `180°W`). Exact boundary conventions and Vietnamese national topographic subdivision rules (`1:500,000` down to `1:10,000`) will be verified against course lecture notes before Phase 03.
+### 7.1 1:1,000,000 Map Sheet Nomenclature (`src/core/geodesy/mapSheets.ts`)
+- **Reference:** QCVN 75:2023/BTNMT, sections II 1.1, 1.2, 1.4 & Appendix F (consolidated in `98/VBHN-BNNMT`, 2025).
+- **Regional Educational Extent:** `4° N <= φ < 24° N` (bands `B–F`), `96° E <= λ < 120° E` (columns `47–50`).
+- **Grid Formulas (VN-2000 geographic angles `EPSG:4756`; `WGS 84` inputs explicitly converted via `EPSG:6960`):**
+  - `bandIndex = floor(φ / 4)` using explicit regional array `['A', 'B', 'C', 'D', 'E', 'F']` (`1..5` valid; QCVN excludes `I`/`O` in global lettering).
+  - `zone = floor((λ + 180) / 6) + 1` (`47..50` valid).
+  - Bounds: `φ_min = 4 * bandIndex`, `φ_max = φ_min + 4`; `λ_min = -180 + 6 * (zone - 1)`, `λ_max = λ_min + 6`.
+  - Software boundary policy (not quoted regulation): lower-inclusive, upper-exclusive `[min, max)`; no pre-rounding before classification; near-boundary warning within `0.0001°` (~11 m).
+- **Important Projection Distinction:** QCVN 75 section II 1.2 specifies a **two-standard-parallel conformal conic projection** (`11° N`, `21° N`, central meridian `108° E`, origin latitude `4° N`) for actual 1:1,000,000 national maps. The 6° longitude sheet division does **not** mean the 1:1,000,000 map is UTM/TM or MGRS.
+
+### 7.2 Planar vs. Ellipsoidal Surveying Calculations (`planarSurvey.ts`, `geodesicAdapter.ts`, `polygonSurvey.ts`, `elevationDifference.ts`)
+- **Planar Inverse & Direct (Vietnamese X = Northing, Y = Easting):**
+  - \(\Delta N = N_2 - N_1\), \(\Delta E = E_2 - E_1\), \(d_{\text{grid}} = \sqrt{\Delta N^2 + \Delta E^2}\), \(\alpha_{\text{grid}} = \operatorname{atan2}(\Delta E, \Delta N) \bmod 360^\circ\).
+  - Direct: \(\Delta N = d\cos\alpha\), \(\Delta E = d\sin\alpha\).
+  - **Caveats:** Grid distance differs from terrain/ellipsoidal distance by projection scale factor \(k\); grid bearing differs from true geodetic azimuth by meridian convergence \(\gamma\). Coincident points yield undefined azimuth (never `0°`).
+- **Ellipsoidal WGS 84 Inverse, Direct & Geodesic Polygon (`geographiclib-geodesic@2.2.0`):**
+  - Uses Karney's ellipsoidal geodesic formulation on WGS 84 (\(a = 6\,378\,137\text{ m}\), \(1/f = 298.257223563\)).
+  - Distinguishes **initial forward azimuth at A**, **endpoint forward azimuth \(\alpha_2\) at B**, and **reverse initial azimuth at B** (\((\alpha_2 + 180^\circ) \bmod 360^\circ\)).
+  - Exact antipodes have valid distance but non-unique azimuth.
+- **Simple Polygon Area & Perimeter:**
+  - Planar: Shoelace (Gauss) formula \(A = \frac{1}{2}\left|\sum (E_i N_{i+1} - E_{i+1} N_i)\right|\) computed with origin shift \((E_0, N_0)\) and Kahan compensated summation, rejecting self-intersections, collinear fold-backs, and degenerate zero-area polygons.
+  - Geodesic WGS 84: GeographicLib `PolygonArea` within local educational limits (`|φ| <= 60°`, `Δφ, Δλ <= 2°`, no antimeridian crossing); never computes `m²` from angular shoelace.
+- **Elevation Difference:** \(\Delta H = H_B - H_A\) strictly requires an explicitly confirmed shared vertical reference (no implicit geoid or levelling conversion).
 
 ---
 

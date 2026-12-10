@@ -75,3 +75,14 @@
   - Keep `CRS_REGISTRY` and `OPERATION_REGISTRY` strictly separate so EPSG operation codes (`EPSG:6960`) are never accepted as CRS codes.
   - Defer arbitrary custom VN-2000 TM-3 central meridians (`CUSTOM`) in `ProjectionScreen` because local PROJ/pyproj is unavailable on the development machine to generate independent reference fixtures beyond `105°` (`EPSG:5897`) and `105.5°` (`EPSG:9209`).
 - **Consequences:** All 10 independent PROJ 9.5.1 fixtures match within `4.48 × 10⁻⁹ m` (projected) and `7.82 × 10⁻⁹°` (inverse); zero unverified outputs exposed; clean architecture preserved for future Android packaging.
+
+## ADR-009: Isolated `geographiclib-geodesic@2.2.0` Adapter & Strict Surveying Calculator Guardrails (Phase 03)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Phase 03 activates **6. Tính toán trắc địa** with five educational calculators requiring robust ellipsoidal geodesics (including dateline crossing and near-antipodal stability), QCVN 75:2023/BTNMT 1:1,000,000 map-sheet identification, planar/geodesic polygon checks, and strict vertical-reference safety.
+- **Decision:**
+  - Install pinned `geographiclib-geodesic@2.2.0` (MIT license, bundled `.d.ts`) as the sole new runtime dependency and isolate it strictly inside `src/core/geodesy/geodesicAdapter.ts` (enforced by `tests/architecture.test.ts`), rejecting Haversine approximations and heavy GIS suites (`Turf.js`).
+  - Limit 1:1,000,000 map-sheet classification explicitly to QCVN 75 Appendix F's regional extent (`4° N <= φ < 24° N`, `96° E <= λ < 120° E`, bands `B–F`, columns `47–50`) with a documented lower-inclusive/upper-exclusive software policy, no pre-rounding, and mandatory Phase 02 `EPSG:6960` conversion for WGS 84 inputs.
+  - Stabilize planar Shoelace area via origin shifting and Kahan compensated summation, reject self-intersecting/collinear/duplicate rings, cap local WGS 84 geodesic polygons to `|φ| <= 60°` and `2° × 2°` span without antimeridian crossing, and require explicit shared-vertical-reference confirmation for elevation differences.
+- **Consequences:** All 6 PROJ 9.5.1 geodesic fixtures match to machine precision (`0` to `9.1 × 10⁻¹³ m` / `5.7 × 10⁻¹⁴°`); zero unvalidated edge cases silently produce misleading survey results.

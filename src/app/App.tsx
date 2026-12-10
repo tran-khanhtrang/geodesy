@@ -145,7 +145,11 @@ export function App() {
         return <MapScreen messages={messages} onBackHome={goBackOrHome} />;
       case 'calculator':
         return (
-          <CalculatorScreen messages={messages} onBackHome={goBackOrHome} />
+          <CalculatorScreen
+            messages={messages}
+            onBackHome={goBackOrHome}
+            handedOffPosition={handedOffPosition}
+          />
         );
       case 'points':
         return <PointsScreen messages={messages} onBackHome={goBackOrHome} />;

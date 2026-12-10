@@ -1129,6 +1129,198 @@ code {
   background: var(--accent-teal-soft);
 }
 
+/* Surveying Calculator Tabs & Schematics */
+.calc-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.calc-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.calc-tab:hover {
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.calc-tab--active {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .calc-tab--active {
+  background: #1d64b3;
+  color: #ffffff;
+}
+
+.calc-tab-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.bullet-list--spaced {
+  margin-top: 0.8rem;
+}
+
+.text-input--compact {
+  max-width: 240px;
+}
+
+.inline-lookup-form {
+  margin-top: 0.75rem;
+}
+
+.vertex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.vertex-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.vertex-row--header {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-bottom: 0.2rem;
+}
+
+.vertex-row__index {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--brand-blue);
+}
+
+.paste-details {
+  margin-top: 0.95rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface-subtle);
+}
+
+.paste-details summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.paste-details__body {
+  margin-top: 0.7rem;
+}
+
+.schematic-figure {
+  margin: 1.1rem 0 0;
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.schematic-svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.schematic-svg--polygon {
+  max-width: 400px;
+}
+
+.svg-cell {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.svg-cell--selected {
+  fill: var(--accent-teal-soft);
+  stroke: var(--accent-teal);
+  stroke-width: 2.2;
+}
+
+.svg-cell-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text-secondary);
+  font-weight: 600;
+}
+
+.svg-cell-label--selected {
+  fill: var(--accent-teal-text);
+  font-weight: 700;
+}
+
+.svg-axis-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--text-primary);
+  font-weight: 700;
+}
+
+.svg-tick-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
+.svg-point-halo {
+  fill: rgba(220, 38, 38, 0.22);
+}
+
+.svg-point-dot {
+  fill: #dc2626;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.svg-polygon-shape {
+  fill: var(--accent-teal-soft);
+  stroke: var(--accent-teal);
+  stroke-width: 2;
+}
+
+.schematic-caption {
+  margin-top: 0.55rem;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .btn--link {
   text-decoration: none;
 }
@@ -1280,6 +1472,23 @@ code {
 
   .kv-list__row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vertex-row--header {
+    display: none;
+  }
+
+  .vertex-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding: 0.55rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-subtle);
+  }
+
+  .vertex-row > button {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .app-footer {
