@@ -1,0 +1,79 @@
+:root,
+:root[data-theme='light'] {
+  --font-sans:
+    'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'Cascadia Code', 'Consolas', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    monospace;
+
+  --bg-canvas: #f3f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #edf3f9;
+  --bg-sidebar: #0c2e54;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --bg-sidebar-active: #164b84;
+  --bg-hero-start: #0c2e54;
+  --bg-hero-end: #14497e;
+
+  --text-primary: #0f2239;
+  --text-secondary: #3b5169;
+  --text-muted: #526880;
+  --text-on-dark: #f4f8fc;
+  --text-on-dark-muted: #bfd4ea;
+
+  --brand-blue: #0f3d6e;
+  --brand-blue-strong: #0a2d52;
+  --accent-teal: #0d7c7b;
+  --accent-teal-soft: #e0f5f4;
+  --accent-teal-text: #095958;
+
+  --border-subtle: #d5e1ee;
+  --border-strong: #9fb7d1;
+  --focus-ring: #0d7c7b;
+
+  --callout-bg: #eef7f7;
+  --callout-border: #0d7c7b;
+  --warning-bg: #fff8e6;
+  --warning-border: #c98a12;
+  --warning-text: #6b4700;
+
+  --shadow-sm: 0 1px 2px rgba(12, 46, 84, 0.06);
+  --shadow-md: 0 6px 18px rgba(12, 46, 84, 0.08);
+}
+
+:root[data-theme='dark'] {
+  --bg-canvas: #091321;
+  --bg-surface: #102036;
+  --bg-surface-subtle: #162b46;
+  --bg-sidebar: #07101c;
+  --bg-sidebar-hover: rgba(94, 234, 212, 0.09);
+  --bg-sidebar-active: #173a61;
+  --bg-hero-start: #0f2744;
+  --bg-hero-end: #133b5c;
+
+  --text-primary: #eaf2fb;
+  --text-secondary: #bdd0e5;
+  --text-muted: #93acc7;
+  --text-on-dark: #f0f6fc;
+  --text-on-dark-muted: #a9c3de;
+
+  --brand-blue: #60a5fa;
+  --brand-blue-strong: #93c5fd;
+  --accent-teal: #2dd4bf;
+  --accent-teal-soft: rgba(45, 212, 191, 0.14);
+  --accent-teal-text: #5eead4;
+
+  --border-subtle: #213957;
+  --border-strong: #37577d;
+  --focus-ring: #2dd4bf;
+
+  --callout-bg: rgba(45, 212, 191, 0.1);
+  --callout-border: #2dd4bf;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --warning-border: #f59e0b;
+  --warning-text: #fde68a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.4);
+}

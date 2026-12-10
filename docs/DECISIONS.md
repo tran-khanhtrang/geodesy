@@ -1,0 +1,53 @@
+# Architectural Decision Records (ADRs) — TLU Geodesy Lab
+
+## ADR-001: Pivot from Android-Native-First to PC/Web-First (Android-Ready)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted (supersedes archived Android-native Prompt 00)
+- **Context:** The original motivation is an independent educational geodesy toolkit for a student who cannot use the iOS-only app iGeoTrans X Lite. Starting directly with Android-native Kotlin/Gradle/SDK adds heavy setup overhead before validating core geodesy logic on a Windows 11 laptop.
+- **Decision:** Build Phase 00–05 as a lightweight TypeScript + React + Vite browser application running on Windows 11 PCs, keeping mathematical logic in pure TypeScript (`src/domain/`, `src/core/`) so Phase 06 can package the existing `dist/` bundle for Android via Capacitor (`vn.khanhtrang.tlugeodesylab`) without rewriting the geodesy engine.
+- **Alternatives Considered:** Android-native Kotlin + Jetpack Compose (archived in `SRS/archives/`); Electron/Tauri desktop wrapper (unnecessary installer overhead for Phase 00).
+- **Consequences:** Immediate browser usability, fast Vitest verification, zero mobile SDK setup in Phase 00; Android-specific permissions and native hardware accuracy will be tested separately at Phase 06.
+
+## ADR-002: Lightweight Custom Hash Router Instead of External Router Library
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Phase 00 requires 9 simple destinations (Home + 8 functional modules) with browser Back/Forward support, reliable route refresh, static hosting compatibility, and minimal dependencies.
+- **Decision:** Implement a strongly typed hash route registry (`src/app/routes.ts`) and lightweight React hook (`src/app/useHashRoute.ts`) using `window.location.hash` and Vite `base: './'`.
+- **Alternatives Considered:** `react-router-dom` (extra dependency weight unnecessary for flat educational routes in Phase 00).
+- **Consequences:** Zero additional runtime dependency, trivial unit testability in Node, full compatibility with `vite preview`, static file hosts, and future Capacitor WebView loading.
+
+## ADR-003: Pinned Compatible Toolchain Versions (TypeScript 6.0.3 with ESLint 10 & Vite 8)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** The local environment runs Node.js `v24.12.0` and npm `11.6.2`. While TypeScript `7.0.2` is available on npm, `typescript-eslint@8.75.0` declares peer dependency `typescript >=4.8.4 <6.1.0`.
+- **Decision:** Pin exact mutually compatible stable versions in `package.json`: `react@19.3.1`, `react-dom@19.3.1`, `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`, `typescript@6.0.3`, `vitest@5.1.2`, `eslint@10.16.0`, `typescript-eslint@8.75.0`, with committed `package-lock.json`.
+- **Alternatives Considered:** Installing TypeScript `7.0.2` with `--legacy-peer-deps` (rejected to preserve clean, reproducible `npm ci` and verified lint compatibility).
+- **Consequences:** Zero peer-dependency warnings, clean `npm ci`, and deterministic builds.
+
+## ADR-004: Local System Fonts and Semantic CSS Without UI Frameworks or CDNs
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Phase 00 requires fast desktop-first rendering, full Vietnamese Unicode support, Light/Dark/System themes, responsive usability down to 360 px, and zero external runtime requests.
+- **Decision:** Use local CSS custom properties (`src/styles/tokens.css`, `src/styles/app.css`), local system font stacks (`Segoe UI`, `system-ui`, etc.), and original inline geometric SVG motifs (`BrandMark`, `FeatureIcon`).
+- **Alternatives Considered:** Tailwind CSS, MUI, Ant Design, Google Fonts CDN (rejected to avoid heavy dependencies and external runtime requests in Phase 00).
+- **Consequences:** Minimal bundle size, full offline visual consistency, and complete control over accessibility contrast and focus states.
+
+## ADR-005: Explicit Non-Fabrication & No Hardcoded Unverified National Parameters
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Scientific correctness is a core goal of TLU Geodesy Lab. Exposing mock readings, defaulting missing altitude to `0`, or hardcoding unverified VN-2000 7-parameter constants creates silent educational misconceptions.
+- **Decision:** Represent missing altitude/accuracy strictly as `null`; label browser geolocation as `device_browser_geolocation`; enforce `provenance.verified` checks on `Helmert7Parameters`; and return explicit typed `not_implemented` results from Phase 00 stubs.
+- **Consequences:** Clear boundary between foundation contracts and future verified calculations.
+
+## ADR-006: Dedicated Repository Directory `tlu-geodesy-lab/` Preserving Workspace `SRS/`
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** The parent workspace `T:\ThuyVan\Code\Geodesy` contains user prompt/archive documents in `SRS/` and had no existing Git repository.
+- **Decision:** Scaffold the web project and initialize Git inside `T:\ThuyVan\Code\Geodesy\tlu-geodesy-lab/`, leaving `SRS/` untouched and uncommitted inside the application repo.
+- **Consequences:** Clean repository root matching the specified folder/package name `tlu-geodesy-lab` with zero risk of staging unrelated user documents.
