@@ -189,6 +189,68 @@ describe('Educational ECEF 3D small-angle Helmert kernel', () => {
     );
   });
 
+  it('matches the independently verified pyproj 3.7.2 / PROJ 9.5.1 EPSG:6960 ECEF benchmark (VN-2000 -> WGS84)', () => {
+    // Independent reference engine: pyproj 3.7.2 / PROJ 9.5.1, EPSG:6960, Coordinate Frame
+    // Direction: VN-2000 -> WGS84 (single synthetic benchmark; does not constitute comprehensive 3D validation)
+    const vn2000Input: EcefCartesianPoint = {
+      xMeters: -1626910.9615855746,
+      yMeters: 5729407.884609878,
+      zMeters: 2274451.3683186006,
+    };
+    const expectedProjOutput: EcefCartesianPoint = {
+      xMeters: -1627103.614,
+      yMeters: 5729369.8943,
+      zMeters: 2274340.5954,
+    };
+
+    const cfResult = transformEcefHelmert(
+      vn2000Input,
+      {
+        ...EPSG_6960_OPERATION.rawParameters,
+        convention: 'coordinate_frame',
+      },
+      'forward',
+    );
+    expect(cfResult.ok).toBe(true);
+    if (!cfResult.ok) return;
+
+    const euclideanDiffM = Math.hypot(
+      cfResult.value.xMeters - expectedProjOutput.xMeters,
+      cfResult.value.yMeters - expectedProjOutput.yMeters,
+      cfResult.value.zMeters - expectedProjOutput.zMeters,
+    );
+    expect(euclideanDiffM).toBeLessThanOrEqual(0.002);
+    expect(cfResult.value.xMeters.toFixed(4)).toBe('-1627103.6140');
+    expect(cfResult.value.yMeters.toFixed(4)).toBe('5729369.8943');
+    expect(cfResult.value.zMeters.toFixed(4)).toBe('2274340.5954');
+
+    // Also verify normalized Position Vector yields identical 4-decimal output
+    const norm = normalizeHelmertToPositionVector(
+      EPSG_6960_OPERATION.rawParameters,
+      'coordinate_frame',
+    );
+    const pvResult = transformEcefHelmert(
+      vn2000Input,
+      {
+        txMeters: norm.txMeters,
+        tyMeters: norm.tyMeters,
+        tzMeters: norm.tzMeters,
+        rxArcsec: norm.rxArcsec,
+        ryArcsec: norm.ryArcsec,
+        rzArcsec: norm.rzArcsec,
+        scalePpm: norm.scalePpm,
+        convention: 'position_vector',
+      },
+      'forward',
+    );
+    expect(pvResult.ok).toBe(true);
+    if (pvResult.ok) {
+      expect(pvResult.value.xMeters.toFixed(4)).toBe('-1627103.6140');
+      expect(pvResult.value.yMeters.toFixed(4)).toBe('5729369.8943');
+      expect(pvResult.value.zMeters.toFixed(4)).toBe('2274340.5954');
+    }
+  });
+
   it('rejects non-finite ECEF inputs and non-positive scale factors', () => {
     const badPoint = transformEcefHelmert(
       { xMeters: Number.NaN, yMeters: 0, zMeters: 0 },

@@ -1,6 +1,6 @@
 # Validation Plan — TLU Geodesy Lab
 
-> **Current Status (Phase 02 — `v0.0.3`):** Phase 01 DMS/geolocation validation and Phase 02 coordinate transformation validation against 10 independent external `pyproj 3.7.2 / PROJ 9.5.1` fixtures are active and **PASS**. Two verification items remain explicitly open and documented: (1) owner physical Windows 11 PC real geolocation check (inherited from Phase 01), and (2) standalone 3D PROJ CLI (`cct`/`pyproj`) ECEF fixture generation (no local PROJ CLI installed on this machine; custom VN-2000 TM-3 central meridian is therefore deferred). No Phase 03 surveying calculators are implemented yet.
+> **Current Status (Phase 02 — `v0.0.3`):** Phase 01 DMS/geolocation validation, Phase 02 2D coordinate transformation validation against 10 independent `pyproj 3.7.2 / PROJ 9.5.1` fixtures, and 1 independently verified `pyproj 3.7.2 / PROJ 9.5.1` 3D ECEF `EPSG:6960` (`VN-2000 → WGS 84`) benchmark are active and **PASS** (full numeric tables in `docs/VALIDATION_REPORT.md`). Explicit limitations remain: (1) this single 3D benchmark does not establish comprehensive 3D validation or official surveying accuracy; (2) custom VN-2000 TM-3 central meridian (`CUSTOM`) remains deferred pending independent PROJ fixtures; (3) owner physical Windows 11 PC real geolocation check (inherited from Phase 01) remains open. No Phase 03 surveying calculators are implemented yet.
 
 ## 1. Validation Principles
 
@@ -44,7 +44,7 @@ Automated verification runs via Vitest (`npm test`, 10 files / 58 tests) using s
 | Forward → Inverse round-trip across Vietnam domain | `≤ 2 × 10⁻⁷°` / axis | **`7.818 × 10⁻⁹°`** | **`4.950 × 10⁻⁹°`** | **PASS** |
 | Negative control (unnormalized Coordinate Frame signs in `+towgs84`, `5897`) | Must FAIL `0.02 m` | **`0.7543 m`** (caught!) | — | **PASS** |
 | ECEF kernel cross-check via `geodeticToEcef(h=0) → inv EPSG:6960 → ecefToGeodetic` vs PROJ `4756` | `≤ 2 × 10⁻⁷°` / axis | **`2.227 × 10⁻¹⁰°`** lon / **`1.081 × 10⁻¹⁰°`** lat | — | **PASS** |
-| Standalone 3D PROJ CLI (`cct`/`pyproj`) isolated ECEF `(X,Y,Z)` fixture | `≤ 0.002 m` | Local PROJ CLI / pyproj not installed | — | **NOT RUN (gap documented)** |
+| Independent `pyproj 3.7.2 / PROJ 9.5.1` 3D ECEF benchmark (`EPSG:6960`, `VN-2000 → WGS 84`, single point) | `≤ 0.002 m` | **`0.0000 m`** (matches all 3 displayed coordinates to 4 dp: `-1627103.6140, 5729369.8943, 2274340.5954`) | — (1 point; limited scope) | **PASS** *(single-point benchmark only; not comprehensive 3D validation)* |
 
 *(These tolerances verify computational equivalence against PROJ 9.5.1, NOT physical surveying benchmark accuracy or EPSG:6960's stated 1 m datum accuracy.)*
 

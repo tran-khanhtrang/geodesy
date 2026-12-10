@@ -393,11 +393,13 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
           <p className="alert-box__title">Lưu ý phạm vi kiểm chứng hạt nhân ECEF</p>
           <p className="alert-box__body">
             Hạt nhân ECEF đã được kiểm thử đại số ma trận, đồng nhất giữa hai
-            quy ước quay, đối chiếu với hàm nội bộ của Proj4js và kiểm chéo qua
-            bộ mẫu 2D độc lập PROJ 9.5.1 (<code>EPSG:4326 ↔ EPSG:4756</code>).
-            Tuy nhiên, máy phát triển hiện chưa cài công cụ PROJ CLI độc lập (
-            <code>cct</code>/<code>pyproj</code>) để đối chiếu trực tiếp bộ mẫu
-            3D ECEF riêng lẻ — chỉ dùng cho mục đích học tập.
+            quy ước quay, kiểm chéo qua bộ mẫu 2D độc lập PROJ 9.5.1 (
+            <code>EPSG:4326 ↔ EPSG:4756</code>) và khớp 1 điểm chuẩn 3D ECEF
+            độc lập sinh từ <code>pyproj 3.7.2 / PROJ 9.5.1</code> (
+            <code>EPSG:6960</code>, chiều <code>VN-2000 → WGS 84</code>). Một
+            điểm đối chứng đơn lẻ này <strong>không</strong> đồng nghĩa với kiểm
+            chứng 3D toàn diện hay độ chính xác đo đạc chính thức — chỉ sử dụng
+            cho mục đích học tập.
           </p>
         </div>
 

@@ -25,8 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Verification & Open Items
 
-- Phase 02 automated unit tests (10 files / 58 tests), typecheck, lint, production build, and live Chrome verification PASS.
-- Deferred / open gaps documented honestly: (1) custom VN-2000 TM-3 central meridian disabled pending local PROJ reference fixtures; (2) standalone 3D PROJ CLI (`cct`/`pyproj`) ECEF fixture not run on this PC; (3) inherited Phase 01 owner physical Windows 11 PC geolocation check remains open.
+- Added independently verified `pyproj 3.7.2 / PROJ 9.5.1` 3D ECEF `EPSG:6960` (`VN-2000 → WGS 84`) benchmark to `tests/helmertKernel.test.ts`, created `docs/VALIDATION_REPORT.md`, and updated `docs/VALIDATION_PLAN.md` (exact match to 4 decimals: `X = -1627103.6140 m`, `Y = 5729369.8943 m`, `Z = 2274340.5954 m`; no transformation algorithms modified).
+- Phase 02 automated unit tests (10 files / 59 tests), typecheck, lint, production build, and live Chrome verification PASS.
+- Scientific limitations & open items preserved explicitly: (1) this single 3D ECEF benchmark does not establish comprehensive 3D validation or official surveying accuracy; (2) custom VN-2000 TM-3 central meridian (`CUSTOM`) remains disabled pending independent PROJ reference fixtures; (3) inherited Phase 01 owner physical Windows 11 PC geolocation check remains open.
 
 ## [0.0.2] — 2026-12-10 (Phase 01 — Geographic Coordinates)
 

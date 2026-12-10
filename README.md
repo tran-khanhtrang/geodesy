@@ -84,7 +84,7 @@ npm run preview
 | 1 | Định vị (GPS/GNSS) | `#/positioning` | **Implemented (Phase 01)**: Browser Geolocation, DD→DMS, manual entry, optional in-memory handoff to Coordinate screen; **outstanding owner check: real Windows 11 PC location** | Real PC owner check (inherited from `SP-0002`) |
 | 2 | Chuyển đổi tọa độ | `#/coordinate` | **Implemented (Phase 02)**: 8 EPSG presets (`4326, 4756, 5897, 9209, 3405, 3406, 32648, 32649`), `EPSG:6960` educational datum operation, forward/inverse, X/Y Vietnamese labels, trace, warnings, `5897` vs `3405` comparison; verified vs 10 PROJ 9.5.1 fixtures (`max 4.48e-9 m`) | Phase 02 computational checks PASS |
 | 3 | Tham số phép chiếu | `#/projection` | **Implemented (Phase 02)**: Read-only inspector for 8 presets, 3° TM vs 6° UTM comparison, learning notes; custom central meridian (`CUSTOM`) intentionally deferred pending local PROJ fixtures | Custom CM deferred |
-| 4 | Chuyển đổi 7 tham số | `#/helmert` | **Implemented (Phase 02)**: Side-by-side raw `EPSG:6960` (Coordinate Frame) vs normalized Proj4js `+towgs84` (Position Vector) inspector + educational ECEF 3D small-angle calculator (matrix inverse) | Standalone 3D PROJ CLI fixture gap documented |
+| 4 | Chuyển đổi 7 tham số | `#/helmert` | **Implemented (Phase 02)**: Side-by-side raw `EPSG:6960` (Coordinate Frame) vs normalized Proj4js `+towgs84` (Position Vector) inspector + educational ECEF 3D small-angle calculator (matrix inverse) | 1 independent PROJ 9.5.1 ECEF benchmark verified (limited single-point scope) |
 | 5 | Bản đồ | `#/map` | Placeholder (no map SDK or remote tiles loaded) | Phase 04 |
 | 6 | Tính toán trắc địa | `#/calculator` | Placeholder + `SurveyingCalculator` contract | Phase 03 |
 | 7 | Quản lý điểm đo | `#/points` | Placeholder + `SurveyPoint` model & validation | Phase 04 |
@@ -104,6 +104,7 @@ npm run preview
 - [docs/GEODESY_NOTES.md](docs/GEODESY_NOTES.md) — Living course notebook with explicit verification status
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Phases 00–07 and owner approval gates
 - [docs/VALIDATION_PLAN.md](docs/VALIDATION_PLAN.md) — Authoritative benchmark & numerical verification plan
+- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Observed Phase 02 PROJ 9.5.1 2D and 3D ECEF validation report & limitations
 - [docs/DECISIONS.md](docs/DECISIONS.md) — Architectural Decision Records (ADRs)
 - [CHANGELOG.md](CHANGELOG.md) — Version history
 
@@ -113,7 +114,7 @@ npm run preview
 
 - **Phase 00 (Completed — `SP-0001` `VALID`):** PC/Web Foundation — Vite + React + strict TypeScript shell, hash routing, Light/Dark/System themes, pure domain/core contracts, tests, and docs.
 - **Phase 01 (Implemented — `v0.0.2`, `SP-0002` `PARTIAL`):** Geographic Coordinates & PC Browser Geolocation (awaiting owner real Windows 11 PC location verification).
-- **Phase 02 (Implemented — `v0.0.3`, `SP-0003` `PARTIAL`):** Coordinate Engine — pinned `proj4@2.23.0` isolated behind adapter, 8 CRS presets, `EPSG:6960` educational datum operation, Projection & Helmert inspectors + educational ECEF calculator; computational fixtures verified against PROJ 9.5.1 (overall savepoint remains `PARTIAL` while inherited Phase 01 real PC check and standalone 3D PROJ CLI ECEF fixture remain open).
+- **Phase 02 (Implemented — `v0.0.3`, `SP-0003` `PARTIAL`):** Coordinate Engine — pinned `proj4@2.23.0` isolated behind adapter, 8 CRS presets, `EPSG:6960` educational datum operation, Projection & Helmert inspectors + educational ECEF calculator; 10 2D fixtures and 1 3D ECEF benchmark verified against PROJ 9.5.1 (overall savepoint remains `PARTIAL` while inherited Phase 01 real PC geolocation check remains open, and the single 3D benchmark does not establish comprehensive 3D validation).
 - **Phase 03:** Surveying Calculator (geodesic vs planar distance, azimuth vs grid bearing, polygon area/perimeter, elevation difference, 1:1,000,000 map sheets).
 - **Phase 04:** Web GIS (OpenLayers map, survey points, IndexedDB, GeoJSON/KML/CSV).
 - **Phase 05:** PWA / Mobile Web (installability, offline shell/calculation; offline maps evaluated separately).
