@@ -89,6 +89,14 @@ npm run preview
 
 > If Windows PowerShell execution policy restricts `npm`, substitute `npm.cmd` (e.g., `npm.cmd ci`, `npm.cmd run preview`) without altering system execution policy.
 
+### GitHub Pages Static Deployment & QR Code
+
+- **Workflow:** `.github/workflows/deploy-pages.yml` (runs `npm ci`, `typecheck`, `lint`, `test`, `build`, and deploys `dist/` with `public/.nojekyll` via `actions/deploy-pages@v4`).
+- **Expected HTTPS URL:** `https://tran-khanhtrang.github.io/geodesy/` *(active after enabling **Settings → Pages → Source: GitHub Actions** on the repository; requires Public visibility on free GitHub personal accounts or GitHub Pro/Education for Private repos)*.
+- **Verified QR Code Assets (decoded via OpenCV to exact URL above):**
+  - [docs/qr/tlu-geodesy-lab-pages-qr.png](docs/qr/tlu-geodesy-lab-pages-qr.png) (`820×820 px`, high-DPI print-ready PNG)
+  - [docs/qr/tlu-geodesy-lab-pages-qr.svg](docs/qr/tlu-geodesy-lab-pages-qr.svg) (vector SVG)
+
 ---
 
 ## Current Feature Status (Phase 04 — `v0.0.5`)
