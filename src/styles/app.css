@@ -384,6 +384,11 @@ code {
   padding: 1.5rem 1.75rem 2.25rem;
 }
 
+.main-content--wide {
+  max-width: none;
+  padding: 0.95rem 1.25rem 1.5rem;
+}
+
 .route-warning {
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
@@ -1462,6 +1467,10 @@ code {
     padding: 1rem 0.9rem 1.75rem;
   }
 
+  .main-content--wide {
+    padding: 0.8rem 0.75rem 1.5rem;
+  }
+
   .hero-card {
     padding: 1.2rem 1.05rem;
   }
@@ -1719,19 +1728,26 @@ code {
   gap: 0.45rem;
 }
 
+.textarea-mono {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 .map-workbench {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  grid-template-columns: 272px minmax(0, 1fr) 296px;
   gap: 0.85rem;
   align-items: start;
 }
 
 .map-workbench--no-left {
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 296px;
 }
 
 .map-workbench--no-right {
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
 }
 
 .map-workbench--no-left.map-workbench--no-right {
@@ -1753,6 +1769,36 @@ code {
   gap: 0.55rem;
 }
 
+.map-stage--expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--bg-canvas);
+  padding: 0.75rem;
+  height: 100vh;
+  width: 100vw;
+}
+
+.map-stage:fullscreen {
+  background: var(--bg-canvas);
+  padding: 0.75rem;
+  height: 100vh;
+  width: 100vw;
+}
+
+.map-stage--expanded .map-canvas-shell,
+.map-stage:fullscreen .map-canvas-shell {
+  flex: 1;
+  height: 100%;
+}
+
+.map-stage--expanded .map-canvas-viewport,
+.map-stage:fullscreen .map-canvas-viewport {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
 .map-canvas-shell {
   display: flex;
   flex-direction: column;
@@ -1771,7 +1817,7 @@ code {
 .map-canvas-viewport {
   position: relative;
   width: 100%;
-  height: 550px;
+  height: clamp(540px, 68vh, 760px);
   min-height: 320px;
 }
 

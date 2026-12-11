@@ -14,9 +14,9 @@
 
 ## 1. Thông tin cấu hình & Chỗ trống chờ chủ dự án phê duyệt
 
-- **Kho Git cục bộ / Remote hiện có (chủ dự án rà soát trước khi công bố):** `https://github.com/tran-khanhtrang/geodesy.git` *(chưa tự ý đẩy bản Phase 04 lên remote)*
+- **Kho Git cục bộ / Remote đã cấu hình (chủ dự án rà soát trước khi công bố rộng rãi):** `https://github.com/tran-khanhtrang/geodesy.git` *(cấu hình cục bộ; không tự tạo Release công khai hay mã QR trước khi chủ dự án phê duyệt)*
 - **Đường dẫn bản phát hành (Release URL / Tag):** `[CHỦ DỰ ÁN ĐIỀN SAU KHI PHÊ DUYỆT PHÁT HÀNH]`
-- **Mã commit SHA & trạng thái savepoint chốt báo cáo:** `[CHỦ DỰ ÁN ĐIỀN: commit SHA & trạng thái SP-0005 sau khi tự kiểm chứng PC]`
+- **Mã commit SHA & trạng thái savepoint chốt báo cáo:** `[CHỦ DỰ ÁN ĐIỀN: commit SHA & trạng thái SP-0006 sau khi hoàn tất tự kiểm chứng PC]`
 - **Mã QR truy cập ứng dụng / kho mã nguồn:** `[CHỦ DỰ ÁN TẠO & CHÈN SAU KHI PHÊ DUYỆT PHÁT HÀNH CÔNG KHAI]`
 - **Danh mục hình minh họa Chương 4 (dữ liệu tổng hợp, chụp trên Windows 11):**
   - Hình 4.1 — Trang Tổng quan (`#/`) & Giới thiệu / Tri ân (`#/about`): `[CHÈN ẢNH]`
@@ -35,10 +35,10 @@
 | 1 | **Định vị (GPS/GNSS)** | `#/positioning` | Định vị trình duyệt chủ động, DD↔DMS, nhập thủ công, chuyển điểm sang Tọa độ & Bản đồ | Bộ test DMS & provider mô phỏng **PASS**; Chrome thủ công **PASS** | **Định vị thật trên PC Windows 11 (`REAL PC GEOLOCATION`) — Chờ chủ dự án kiểm tra** |
 | 2 | **Chuyển đổi tọa độ** | `#/coordinate` | 8 preset EPSG, `EPSG:6960`, 2 chiều, nhật ký bước, so sánh `5897` vs `3405`, Đưa lên bản đồ | 10 fixture `PROJ 9.5.1` (lệch phẳng max `4.479e-9 m`) **PASS** | Phạm vi học thuật (`EPSG:6960` có độ chính xác công bố `1 m`) |
 | 3 | **Tham số phép chiếu** | `#/projection` | Tra cứu 8 preset, bảng so sánh múi 3° vs 6° | Kiểm thử tự động + Chrome **PASS** | Kinh tuyến trục tùy chỉnh `CUSTOM` **Hoãn lại** (chờ đối chứng PROJ) |
-| 4 | **Chuyển đổi 7 tham số** | `#/helmert` | Đối chiếu `EPSG:6960` (`Coordinate Frame`) vs `+towgs84` (`Position Vector`) + máy tính ECEF 3D | 1 điểm ECEF đối chiếu `PROJ 9.5.1` khớp tới `0.0000 m` (4 chữ số) **PASS** | Chỉ mới xác minh 1 điểm ECEF (chưa phải kiểm định 3D toàn diện) |
-| 5 | **Bản đồ Web GIS** | `#/map` | OpenLayers (`ol@10.11.0`) tải lười, chế độ không nền mặc định, bật OSM tùy chọn có cảnh báo quyền riêng tư, 7 lớp độc lập, lưới mảnh VN-2000 `B–F × 47–50` làm dày `0.25°`, chấm/vẽ đo trên WGS 84 hoặc lưới chiếu Phase 02, nạp mẫu thực hành | Web Mercator giải tích (`0.000e+0 m`), lưới mảnh, đo tuyến/đa giác khớp `PROJ 9.5.1`, Chrome kiểm thử chế độ cục bộ **PASS** | Kiểm thử OSM trực tuyến thật tùy chọn & thao tác thủ công chủ dự án trên PC |
-| 6 | **Tính toán trắc địa** | `#/calculator` | 5 thẻ: Danh pháp QCVN 75 (`B–F × 47–50`), Khoảng cách–Phương vị, Chu vi–Diện tích, Chênh cao, Bài toán thuận + Đưa lên bản đồ | 10 mẫu QCVN 75, 6 mẫu `PROJ 9.5.1` geodesic (`0.000e+0 m`), 12 mẫu giải tích phẳng **PASS** | Tỷ lệ nhỏ hơn 1:1.000.000, hiệu chỉnh địa hình, đa giác qua đổi ngày **Hoãn lại** |
-| 7 | **Quản lý điểm đo** | `#/points` | Lưu cục bộ IndexedDB (+ fallback bộ nhớ), bảng Điểm & Đường/Đa giác tách riêng, tìm/lọc/sắp xếp, xem trên bản đồ, nhập/xuất CSV·GeoJSON·KML cục bộ | 10 bài test trao đổi tệp + 4 bài test storage + kiểm chứng tải lại trang IndexedDB thật trên Chrome **PASS** | Kiểm tra chéo tệp xuất trên **QGIS: `NOT RUN`** (chưa cài QGIS trên máy phát triển) |
+| 4 | **Chuyển đổi 7 tham số** | `#/helmert` | Đối chiếu `EPSG:6960` (`Coordinate Frame`) vs `+towgs84` (`Position Vector`), máy tính ECEF 3D, nút điền mẫu khớp chiều biến đổi | 1 mốc ECEF `PROJ 9.5.1` khớp `0.0000 m` (4 chữ số) + kiểm tra nhất quán đại số nội bộ 3 điểm Việt Nam **PASS** | Chưa chạy đối chứng đa điểm ECEF bằng `pyproj`/`cct` bên ngoài (công cụ chưa cài trên máy) |
+| 5 | **Bản đồ Web GIS** | `#/map` | OpenLayers (`ol@10.11.0`) tải lười, chế độ không nền mặc định, bật OSM tùy chọn có cảnh báo quyền riêng tư, 7 lớp độc lập, khung rộng toàn màn hình desktop + nút **Mở rộng bản đồ**, lưới mảnh VN-2000 `B–F × 47–50` làm dày `0.25°`, chấm/vẽ/sửa điểm & hình học đo trên WGS 84 hoặc lưới chiếu Phase 02, nạp mẫu thực hành | Web Mercator giải tích (`0.000e+0 m`), lưới mảnh, đo tuyến/đa giác khớp Phase 03 & `PROJ 9.5.1` (`< 1e-12`), sửa hình học + từ chối bow-tie **PASS** | Kiểm thử trực quan Chrome sau sửa giao diện rộng, OSM trực tuyến thật tùy chọn & thao tác thủ công chủ dự án trên PC |
+| 6 | **Tính toán trắc địa** | `#/calculator` | 5 thẻ: Danh pháp QCVN 75 (`B–F × 47–50`), Khoảng cách–Phương vị, Chu vi–Diện tích, Chênh cao, Bài toán thuận + Đưa lên bản đồ | 10 mẫu QCVN 75, 6 mẫu `PROJ 9.5.1` geodesic (`0.000e+0 m`), 12 mẫu giải tích phẳng **PASS** | Tỷ lệ nhỏ hơn 1:1.000.000, hiệu chỉnh địa hình, đa giác qua đổi ngày **Hoãn lại**; tự kiểm tra thủ công PC |
+| 7 | **Quản lý điểm đo** | `#/points` | Lưu cục bộ IndexedDB (+ fallback bộ nhớ), bảng Điểm & Đường/Đa giác tách riêng có chỉnh sửa cả Điểm lẫn Đường/Đa giác, tìm/lọc/sắp xếp, xem trên bản đồ, nhập/xuất CSV·GeoJSON·KML cục bộ | 10 bài test trao đổi tệp + kiểm tra độc lập bằng Python 3.11 stdlib (`csv`/`json`/CCW/`ElementTree`) + 4 bài test storage + kiểm chứng tải lại trang IndexedDB thật trên Chrome **PASS** | Kiểm tra chéo tệp xuất trên **QGIS: `NOT RUN`** (chưa cài QGIS trên máy phát triển) |
 | 8 | **Cài đặt & Giới thiệu** | `#/settings`, `#/about` | Giao diện Sáng/Tối/Theo hệ thống, phiên bản động từ `package.json`, trang Giới thiệu & Lời tri ân | Unit test + Chrome **PASS** | Đa ngôn ngữ tiếng Anh & cấu hình CRS mặc định **Hoãn lại** |
 
 ---
@@ -82,6 +82,6 @@ Chỉ thực hiện bàn giao/phát hành sau khi chủ dự án hoàn tất t�
 - [ ] `README.md` & `docs/USER_GUIDE.md` đã rà soát đúng tên đơn vị (`Bộ môn Trắc địa – Bản đồ`, `Trường Đại học Thủy lợi`).
 - [ ] Mã nguồn đầy đủ kèm `package-lock.json` (`npm ci` tái lập sạch, không chứa dữ liệu cá nhân hay tọa độ thực).
 - [ ] Ghi nhận đầy đủ giấy phép mã nguồn gốc (MIT) và thư viện bên thứ ba (`ol` BSD-2-Clause, `proj4` MIT, `geographiclib-geodesic` MIT).
-- [ ] Báo cáo kiểm chứng `docs/VALIDATION_REPORT.md` và minh chứng `docs/CHAPTER_04_EVIDENCE.md` đã điền đủ ảnh chụp, commit SHA và ghi chú phạm vi học thuật.
+- [ ] Báo cáo kiểm chứng `docs/VALIDATION_REPORT.md`, hồ sơ tổng kiểm định Phase 04A (`docs/AUDIT_REQUIREMENTS_MATRIX.md`, `docs/AUDIT_GAP_REGISTER.md`, `docs/AUDIT_REPORT_PHASE_04A.md`) và minh chứng `docs/CHAPTER_04_EVIDENCE.md` đã điền đủ ảnh chụp, commit SHA và ghi chú phạm vi học thuật.
 - [ ] Thư mục dữ liệu thực hành tổng hợp `samples/` (CSV, GeoJSON, KML).
 - [ ] Lệnh đóng gói và chạy thử tái lập (`npm ci && npm run typecheck && npm run lint && npm test && npm run build && npm run preview`).

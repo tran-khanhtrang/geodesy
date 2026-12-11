@@ -931,8 +931,10 @@ export function PositioningScreen({
             tín hiệu vệ tinh GNSS.
           </li>
           <li>
-            Giai đoạn hiện tại (Phase 01) chưa thực hiện chuyển đổi sang hệ
-            VN-2000 hay phép chiếu bản đồ phẳng (dự kiến triển khai ở Phase 02).
+            Màn hình Định vị xuất tọa độ địa lý WGS 84 (φ, λ); để chuyển sang
+            VN-2000 hoặc phép chiếu TM-3/UTM, hãy nhấn nút{' '}
+            <strong>Chuyển sang Chuyển đổi tọa độ →</strong> hoặc mở mục{' '}
+            <strong>2. Chuyển đổi tọa độ</strong>.
           </li>
         </ul>
       </article>

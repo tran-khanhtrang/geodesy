@@ -8,8 +8,12 @@ import {
 import {
   buildSyntheticDemoDataset,
   createSurveyPointRecord,
+  formatWgs84VertexLines,
   generateStableRecordId,
   measureSurveyGeometry,
+  parseWgs84VertexLines,
+  SUPPORTED_PLANAR_MEASUREMENT_CRS,
+  updateSurveyGeometryRecord,
   updateSurveyPointRecord,
 } from '../../core/gis/index.ts';
 import {
@@ -34,6 +38,7 @@ import type { VerticalHeightType } from '../../domain/models/crs.ts';
 import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
 import {
   SURVEY_GEOMETRY_PROVENANCE_LABELS_VI,
+  type SurveyGeometryMeasurementMode,
   type SurveyGeometryRecord,
 } from '../../domain/models/surveyGeometry.ts';
 import {
@@ -117,6 +122,19 @@ export function PointsScreen({
   const [formError, setFormError] = useState<string | null>(null);
   const [formNeedsExtrapConfirm, setFormNeedsExtrapConfirm] =
     useState<boolean>(false);
+
+  // Edit geometry form (LineString / Polygon)
+  const [editingGeometry, setEditingGeometry] =
+    useState<SurveyGeometryRecord | null>(null);
+  const [geomFormName, setGeomFormName] = useState<string>('');
+  const [geomFormDesc, setGeomFormDesc] = useState<string>('');
+  const [geomFormTags, setGeomFormTags] = useState<string>('');
+  const [geomFormMode, setGeomFormMode] =
+    useState<SurveyGeometryMeasurementMode>('wgs84_geodesic');
+  const [geomFormPlanarCrs, setGeomFormPlanarCrs] =
+    useState<RegisteredCrsCode>('EPSG:5897');
+  const [geomFormVerticesText, setGeomFormVerticesText] = useState<string>('');
+  const [geomFormError, setGeomFormError] = useState<string | null>(null);
 
   // Confirmations
   const [confirmDeletePointId, setConfirmDeletePointId] = useState<
@@ -335,6 +353,63 @@ export function PointsScreen({
       text: editingPoint
         ? `Đã cập nhật điểm đo "${built.value.name}".`
         : `Đã lưu điểm đo mới "${built.value.name}" vào bộ lưu trữ cục bộ.`,
+    });
+  };
+
+  const openEditGeometryForm = (geom: SurveyGeometryRecord) => {
+    setEditingGeometry(geom);
+    setGeomFormName(geom.name);
+    setGeomFormDesc(geom.description);
+    setGeomFormTags(geom.tags.join(', '));
+    setGeomFormMode(geom.measurementMode);
+    setGeomFormPlanarCrs(
+      (geom.planarCrsCode as RegisteredCrsCode | null) ?? 'EPSG:5897',
+    );
+    setGeomFormVerticesText(formatWgs84VertexLines(geom.verticesWgs84));
+    setGeomFormError(null);
+    setConfirmDeleteGeomId(null);
+  };
+
+  const handleSaveGeometryForm = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingGeometry) {
+      return;
+    }
+    setGeomFormError(null);
+    const parsedVerts = parseWgs84VertexLines(geomFormVerticesText);
+    if (!parsedVerts.ok) {
+      setGeomFormError(parsedVerts.messageVi);
+      return;
+    }
+    const tags = geomFormTags
+      .split(/[,;|]/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const updated = updateSurveyGeometryRecord(editingGeometry, {
+      name: geomFormName,
+      description: geomFormDesc,
+      tags,
+      verticesWgs84: parsedVerts.verticesWgs84,
+      measurementMode: geomFormMode,
+      planarCrsCode:
+        geomFormMode === 'projected_planar' ? geomFormPlanarCrs : null,
+    });
+    if (!updated.ok) {
+      setGeomFormError(
+        `Không thể lưu sửa đổi (hình học cũ được bảo toàn nguyên vẹn): ${updated.messageVi}`,
+      );
+      return;
+    }
+    const outcome = await store.saveGeometry(updated.value);
+    if (!outcome.ok) {
+      setGeomFormError(outcome.messageVi);
+      return;
+    }
+    setEditingGeometry(null);
+    setStatusNotice({
+      kind: 'success',
+      text: `Đã cập nhật ${updated.value.kind === 'LineString' ? 'đường đo' : 'đa giác'} "${updated.value.name}" và tính lại thông số đo.`,
     });
   };
 
@@ -1575,6 +1650,181 @@ export function PointsScreen({
       ) : (
         /* GEOMETRIES LIST TAB */
         <article className="panel" aria-label="Danh sách đường và đa giác đã lưu">
+          {editingGeometry ? (
+            <form
+              className="save-box"
+              style={{ marginBottom: '0.9rem' }}
+              onSubmit={(e) => void handleSaveGeometryForm(e)}
+            >
+              <div className="panel__head-row">
+                <h2 className="panel__title">
+                  Chỉnh sửa{' '}
+                  {editingGeometry.kind === 'LineString'
+                    ? 'đường đo'
+                    : 'đa giác'}
+                  : {editingGeometry.name}
+                </h2>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    setEditingGeometry(null);
+                    setGeomFormError(null);
+                  }}
+                >
+                  Đóng
+                </button>
+              </div>
+              <p className="field-hint">
+                Mọi chỉnh sửa đỉnh đều được kiểm tra hợp lệ hình học (từ chối đa
+                giác tự cắt / thiếu đỉnh) và tính lại theo công cụ Phase 03. Nếu
+                hủy hoặc không hợp lệ, hình học cũ được giữ nguyên.
+              </p>
+              <div className="form-grid-2">
+                <div className="form-field">
+                  <label htmlFor="geom-form-name" className="form-label">
+                    Tên đối tượng *
+                  </label>
+                  <input
+                    id="geom-form-name"
+                    name="geometryName"
+                    type="text"
+                    required
+                    className="form-input"
+                    value={geomFormName}
+                    onChange={(e) => setGeomFormName(e.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="geom-form-tags" className="form-label">
+                    Thẻ (ngăn cách dấu phẩy)
+                  </label>
+                  <input
+                    id="geom-form-tags"
+                    name="geometryTags"
+                    type="text"
+                    className="form-input"
+                    value={geomFormTags}
+                    onChange={(e) => setGeomFormTags(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="form-grid-2">
+                <div className="form-field">
+                  <label htmlFor="geom-form-mode" className="form-label">
+                    Phương pháp đo
+                  </label>
+                  <select
+                    id="geom-form-mode"
+                    name="geometryMeasurementMode"
+                    className="form-input"
+                    value={geomFormMode}
+                    onChange={(e) =>
+                      setGeomFormMode(
+                        e.target.value as SurveyGeometryMeasurementMode,
+                      )
+                    }
+                  >
+                    <option value="wgs84_geodesic">
+                      Ellipsoid WGS 84 (GeographicLib — mặc định)
+                    </option>
+                    <option value="projected_planar">
+                      Lưới chiếu phẳng 2D (CRS Phase 02)
+                    </option>
+                  </select>
+                </div>
+                {geomFormMode === 'projected_planar' ? (
+                  <div className="form-field">
+                    <label htmlFor="geom-form-crs" className="form-label">
+                      Hệ tọa độ phẳng đo
+                    </label>
+                    <select
+                      id="geom-form-crs"
+                      name="geometryPlanarCrs"
+                      className="form-input"
+                      value={geomFormPlanarCrs}
+                      onChange={(e) =>
+                        setGeomFormPlanarCrs(
+                          e.target.value as RegisteredCrsCode,
+                        )
+                      }
+                    >
+                      {SUPPORTED_PLANAR_MEASUREMENT_CRS.map((code) => {
+                        const preset = getCrsPreset(code);
+                        return (
+                          <option key={code} value={code}>
+                            {code} — {preset?.name ?? code}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                ) : (
+                  <div className="form-field">
+                    <label htmlFor="geom-form-desc" className="form-label">
+                      Mô tả / Ghi chú
+                    </label>
+                    <input
+                      id="geom-form-desc"
+                      name="geometryDescription"
+                      type="text"
+                      className="form-input"
+                      value={geomFormDesc}
+                      onChange={(e) => setGeomFormDesc(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+              {geomFormMode === 'projected_planar' ? (
+                <div className="form-field">
+                  <label htmlFor="geom-form-desc-planar" className="form-label">
+                    Mô tả / Ghi chú
+                  </label>
+                  <input
+                    id="geom-form-desc-planar"
+                    name="geometryDescriptionPlanar"
+                    type="text"
+                    className="form-input"
+                    value={geomFormDesc}
+                    onChange={(e) => setGeomFormDesc(e.target.value)}
+                  />
+                </div>
+              ) : null}
+              <div className="form-field">
+                <label htmlFor="geom-form-vertices" className="form-label">
+                  Danh sách đỉnh WGS 84 (mỗi dòng 1 đỉnh: vĩ độ φ, kinh độ λ)
+                </label>
+                <textarea
+                  id="geom-form-vertices"
+                  name="geometryVertices"
+                  rows={5}
+                  className="form-input textarea-mono"
+                  value={geomFormVerticesText}
+                  onChange={(e) => setGeomFormVerticesText(e.target.value)}
+                />
+              </div>
+              {geomFormError ? (
+                <p className="field-error" role="alert">
+                  {geomFormError}
+                </p>
+              ) : null}
+              <div className="inline-actions">
+                <button type="submit" className="btn btn--primary btn--sm">
+                  Lưu thay đổi
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    setEditingGeometry(null);
+                    setGeomFormError(null);
+                  }}
+                >
+                  Hủy
+                </button>
+              </div>
+            </form>
+          ) : null}
           {store.geometries.length === 0 ? (
             <div className="empty-state">
               <p>
@@ -1670,6 +1920,13 @@ export function PointsScreen({
                               onClick={() => handleLocateGeometry(geom)}
                             >
                               Xem bản đồ
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--xs"
+                              onClick={() => openEditGeometryForm(geom)}
+                            >
+                              Sửa
                             </button>
                             {confirmDeleteGeomId === geom.id ? (
                               <>

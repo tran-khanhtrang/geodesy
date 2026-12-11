@@ -27,15 +27,16 @@ export const viCatalog: MessageCatalog = {
     backToHome: 'Quay lại Tổng quan',
     modulesHeading: 'Các phân hệ thực hành',
     unknownRouteBanner:
-      'Đường dẫn không tồn tại trong Phase 00; hệ thống đã hiển thị trang Tổng quan.',
+      'Đường dẫn không tồn tại trong ứng dụng; hệ thống đã hiển thị trang Tổng quan.',
   },
   status: {
     underDevelopment: 'Chức năng đang được phát triển.',
-    foundationActive: 'Đang hoạt động (Phase 00)',
+    foundationActive: 'Cài đặt giao diện & Giới thiệu',
     phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Chờ đo thực tế PC',
-    phase02ValidatedActive: 'Phase 02 — Đã kiểm chứng PROJ 9.5.1',
-    phase03ValidatedActive: 'Phase 03 — Đã kiểm chứng PROJ 9.5.1',
-    phase04Active: 'Phase 04 — Web GIS cục bộ',
+    phase02ValidatedActive: 'Phase 02 — Đối chứng PROJ 9.5.1',
+    phase02HelmertLimited: 'Phase 02 — Học thuật (1 mốc ECEF)',
+    phase03ValidatedActive: 'Phase 03 — Đối chứng PROJ 9.5.1',
+    phase04Active: 'Phase 04 — Web GIS cục bộ (Chờ nghiệm thu PC)',
     plannedBadgePrefix: 'Kế hoạch',
     noFakeDataNotice:
       'Các phân hệ chưa triển khai không hiển thị số liệu đo giả lập và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
@@ -44,10 +45,10 @@ export const viCatalog: MessageCatalog = {
     heroTitle: 'Không gian học tập và thực hành Trắc địa trên trình duyệt PC',
     heroSubtitle:
       'Dự án giáo dục độc lập được phát triển theo hướng Web-first bằng TypeScript thuần cho lõi tính toán, sẵn sàng đóng gói Android ở giai đoạn sau mà không viết lại lõi trắc địa.',
-    overviewHeading: 'Trạng thái nền tảng Phase 00',
+    overviewHeading: 'Tổng quan hiện trạng ứng dụng',
     modulesSectionTitle: 'Tám phân hệ chức năng',
     modulesSectionHint:
-      'Chọn từng phân hệ để xem phạm vi học thuật, nguyên tắc khoa học và lộ trình triển khai.',
+      'Nhãn trạng thái phản ánh mức kiểm chứng thực tế từng phân hệ (tách biệt kiểm chứng số học với nghiệm thu thiết bị/thủ công trên PC).',
     principlesTitle: 'Nguyên tắc kỹ nghệ và khoa học cốt lõi',
     principlesItems: [
       'Tách biệt rõ chuyển đổi datum, chuyển đổi hệ quy chiếu (CRS) và phép chiếu bản đồ.',

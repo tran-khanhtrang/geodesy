@@ -499,6 +499,7 @@ export function CoordinateScreen({
               </label>
               <select
                 id="source-crs"
+                name="sourceCrsCode"
                 className="select-input"
                 value={sourceCrsCode}
                 onChange={(e) =>
@@ -523,6 +524,7 @@ export function CoordinateScreen({
               </label>
               <select
                 id="target-crs"
+                name="targetCrsCode"
                 className="select-input"
                 value={targetCrsCode}
                 onChange={(e) =>
@@ -567,6 +569,7 @@ export function CoordinateScreen({
               </label>
               <input
                 id="coord-first-input"
+                name="coordFirstInput"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -606,6 +609,7 @@ export function CoordinateScreen({
               </label>
               <input
                 id="coord-second-input"
+                name="coordSecondInput"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -649,6 +653,8 @@ export function CoordinateScreen({
           {transformError?.canAllowExtrapolation ? (
             <label className="checkbox-row">
               <input
+                id="coord-allow-extrapolation"
+                name="allowExtrapolation"
                 type="checkbox"
                 checked={allowExtrapolation}
                 onChange={(e) => setAllowExtrapolation(e.target.checked)}

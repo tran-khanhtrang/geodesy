@@ -126,4 +126,34 @@ describe('Architectural dependency boundaries (Phase 00–04)', () => {
     expect(allDeps['geographiclib-geodesic']).toBeDefined();
     expect(allDeps.ol).toBeDefined();
   });
+
+  it('enforces preview no-cache headers, single dynamic version source, and static security hygiene in src/', () => {
+    const viteCfg = readFileSync(join(PROJECT_ROOT, 'vite.config.ts'), 'utf8');
+    expect(viteCfg).toContain("'Cache-Control': 'no-cache, no-store, must-revalidate'");
+
+    const srcFiles = collectTypeScriptFiles(join(PROJECT_ROOT, 'src'));
+    const dangerousPatterns = [
+      /\binnerHTML\b/,
+      /\bdangerouslySetInnerHTML\b/,
+      /\beval\s*\(/,
+      /\bnew\s+Function\b/,
+      /\bfetch\s*\(/,
+      /\bXMLHttpRequest\b/,
+    ];
+    const staleVersionPattern = /\bv?0\.0\.[1-4]\b/;
+
+    for (const filePath of srcFiles) {
+      const content = readFileSync(filePath, 'utf8');
+      for (const pattern of dangerousPatterns) {
+        expect(
+          pattern.test(content),
+          `Security-sensitive API ${pattern} found in ${filePath}`,
+        ).toBe(false);
+      }
+      expect(
+        staleVersionPattern.test(content),
+        `Stale hardcoded version literal found in ${filePath}`,
+      ).toBe(false);
+    }
+  });
 });

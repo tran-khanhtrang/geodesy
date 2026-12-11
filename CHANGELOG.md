@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.0.5] — 2026-12-10 (Phase 04 — Web GIS & Survey Points)
 
+### Audit & Gap Closure (2026-12-11 — Phase 04A, `v0.0.5` Retained Pending Release Gate)
+
+- **Preview Cache Hardening (`GAP-001`):** Added `preview.headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }` in `vite.config.ts` to prevent stale `v0.0.4`/`v0.0.5` bundle mixing across open browser tabs on `localhost:4173`, plus static regression assertions in `tests/architecture.test.ts`.
+- **Wide Desktop GIS Layout & Expand Toggle (`GAP-002`):** Applied `.main-content--wide` (`max-width: none`) exclusively on `#/map` (`src/app/App.tsx`), slimmed side panels (`272px / 1fr / 296px`) with responsive desktop viewport height (`clamp(540px, 68vh, 760px)`), and added an accessible **Mở rộng bản đồ / Thu gọn bản đồ** toggle (Fullscreen API + CSS `.map-stage--expanded` fallback + `Escape` exit + `updateSize()`) in `MapScreen.tsx`.
+- **Deliberate Edit Flow for Saved Geometries & Saved Map Points (`GAP-003`):** Implemented pure `updateSurveyGeometryRecord`, `formatWgs84VertexLines`, and `parseWgs84VertexLines` in `src/core/gis/geometryMeasurement.ts`, wired inline **Sửa** / **Sửa hình học** / **Sửa điểm** forms in `PointsScreen.tsx` and `MapScreen.tsx` with metric recomputation, provenance invalidation on vertex edits, and intact preservation on Cancel or bow-tie/degenerate/`EPSG:3857` rejection.
+- **Honest Dashboard Labels & Copy Cleanup (`GAP-004`, `GAP-005`):** Replaced `8 / 8` with `8 phân hệ chức năng` in `HomeScreen.tsx`, separated `Phase 02 — Học thuật (1 mốc ECEF)` and `Phase 04 — Web GIS cục bộ (Chờ nghiệm thu PC)` status badges, cleaned stale Phase 00/01 copy (`vi.ts`, `PositioningScreen.tsx`), and aligned `HelmertScreen.tsx` sample insertion to match the active direction (`forward` VN-2000 vs `inverse` WGS 84).
+- **Accessibility, Runtime Hygiene & Regression Tests (`GAP-006`, `GAP-007`):** Added missing `name` attributes across all 33 remaining Phase 02–03 form controls; deferred initial OpenLayers `map.setTarget()` via `requestAnimationFrame` gated on non-zero dimensions in `openLayersMapAdapter.ts`; expanded Vitest regression suite to **15 files / 95 tests PASS**; verified CSV/GeoJSON/KML independently via Python 3.11 stdlib (`csv`, `json`, `xml.etree.ElementTree`); added `docs/AUDIT_REQUIREMENTS_MATRIX.md`, `docs/AUDIT_GAP_REGISTER.md`, and `docs/AUDIT_REPORT_PHASE_04A.md` (ADR-011).
+- **Release Gate Honesty:** Retained version **`0.0.5`** (`PARTIAL / NOT READY` for `v0.1.0 — Academic Preview`) pending owner physical Windows 11 PC geolocation (`REAL PC GEOLOCATION`), post-fix Chrome visual confirmation, and external multi-point `pyproj`/`cct` 3D ECEF checks.
+
 ### Added
 
 - Installed pinned `ol@10.11.0` (OpenLayers, BSD-2-Clause license), strictly isolated inside `src/platform/map/openLayersMapAdapter.ts` and lazy-loaded via `React.lazy` on `#/map`.

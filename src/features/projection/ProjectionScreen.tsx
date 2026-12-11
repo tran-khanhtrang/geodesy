@@ -77,6 +77,7 @@ export function ProjectionScreen({
           </label>
           <select
             id="projection-preset-select"
+            name="projectionPresetCode"
             className="select-input"
             value={selectedCode}
             onChange={(e) =>

@@ -7,6 +7,7 @@ import {
   normalizeHelmertToPositionVector,
   ppmToScaleFactor,
   radiansToArcsec,
+  transformCoordinates,
   transformEcefHelmert,
   type EcefCartesianPoint,
 } from '../src/core/geodesy/index.ts';
@@ -269,5 +270,86 @@ describe('Educational ECEF 3D small-angle Helmert kernel', () => {
       'forward',
     );
     expect(badScale.ok).toBe(false);
+  });
+
+  it('maintains internal algebraic, roundtrip, and horizontal proj4 consistency across 3 distributed Vietnam synthetic points', () => {
+    // Note: Internal algebraic & proj4 consistency test ONLY — does NOT substitute for
+    // independent external multi-point pyproj/cct 3D ECEF benchmark verification.
+    const distributedPoints = [
+      { label: 'Bắc (Hà Nội mẫu)', lonDeg: 105.8542, latDeg: 21.0285, hM: 0 },
+      { label: 'Trung (Đà Nẵng mẫu)', lonDeg: 108.2022, latDeg: 16.0544, hM: 25 },
+      { label: 'Nam (TP.HCM mẫu)', lonDeg: 106.7009, latDeg: 10.7769, hM: 12 },
+    ] as const;
+
+    const raw = EPSG_6960_OPERATION.rawParameters;
+    const norm = normalizeHelmertToPositionVector(raw, 'coordinate_frame');
+
+    for (const pt of distributedPoints) {
+      const wgsEcef = geodeticToEcef(pt.lonDeg, pt.latDeg, pt.hM);
+      const vnEcefCf = transformEcefHelmert(
+        wgsEcef,
+        { ...raw, convention: 'coordinate_frame' },
+        'inverse',
+      );
+      const vnEcefPv = transformEcefHelmert(
+        wgsEcef,
+        {
+          txMeters: norm.txMeters,
+          tyMeters: norm.tyMeters,
+          tzMeters: norm.tzMeters,
+          rxArcsec: norm.rxArcsec,
+          ryArcsec: norm.ryArcsec,
+          rzArcsec: norm.rzArcsec,
+          scalePpm: norm.scalePpm,
+          convention: 'position_vector',
+        },
+        'inverse',
+      );
+      expect(vnEcefCf.ok && vnEcefPv.ok).toBe(true);
+      if (!vnEcefCf.ok || !vnEcefPv.ok) continue;
+
+      // CF vs PV equivalence (< 1e-12 m)
+      expect(
+        Math.hypot(
+          vnEcefCf.value.xMeters - vnEcefPv.value.xMeters,
+          vnEcefCf.value.yMeters - vnEcefPv.value.yMeters,
+          vnEcefCf.value.zMeters - vnEcefPv.value.zMeters,
+        ),
+      ).toBeLessThan(1e-12);
+
+      // Exact roundtrip (< 1e-9 m)
+      const backWgs = transformEcefHelmert(
+        vnEcefCf.value,
+        { ...raw, convention: 'coordinate_frame' },
+        'forward',
+      );
+      expect(backWgs.ok).toBe(true);
+      if (backWgs.ok) {
+        expect(
+          Math.hypot(
+            backWgs.value.xMeters - wgsEcef.xMeters,
+            backWgs.value.yMeters - wgsEcef.yMeters,
+            backWgs.value.zMeters - wgsEcef.zMeters,
+          ),
+        ).toBeLessThan(1e-9);
+      }
+
+      // Horizontal consistency against proj4 EPSG:4326 -> EPSG:4756
+      const vnGeo = ecefToGeodetic(vnEcefCf.value);
+      const proj4Res = transformCoordinates({
+        sourceCrsCode: 'EPSG:4326',
+        targetCrsCode: 'EPSG:4756',
+        input: { kind: 'geographic', latitudeDeg: pt.latDeg, longitudeDeg: pt.lonDeg },
+      });
+      expect(proj4Res.ok).toBe(true);
+      if (proj4Res.ok && proj4Res.output.kind === 'geographic') {
+        expect(
+          Math.abs(vnGeo.latitudeDeg - proj4Res.output.latitudeDeg),
+        ).toBeLessThanOrEqual(2e-7);
+        expect(
+          Math.abs(vnGeo.longitudeDeg - proj4Res.output.longitudeDeg),
+        ).toBeLessThanOrEqual(2e-7);
+      }
+    }
   });
 });

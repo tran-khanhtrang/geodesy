@@ -11,11 +11,17 @@ import {
   type PolygonOrientation,
   type RegisteredCrsCode,
 } from '../geodesy/index.ts';
+import {
+  SURVEY_DATA_SCHEMA_VERSION,
+} from '../../domain/models/surveyPoint.ts';
 import type {
   SurveyGeometryKind,
   SurveyGeometryMeasurementMode,
+  SurveyGeometryRecord,
   Wgs84LonLat,
 } from '../../domain/models/surveyGeometry.ts';
+import { normalizeTags } from './pointFactory.ts';
+import { parseDecimalDegreeInput } from '../validation/decimalInput.ts';
 
 export interface LineSegmentMeasurement {
   readonly segmentIndex: number;
@@ -470,4 +476,182 @@ export function densifyGeodesicPathForDisplay(
     out.push(b);
   }
   return out;
+}
+
+export interface UpdateSurveyGeometryInput {
+  readonly name: string;
+  readonly description: string;
+  readonly tags: readonly string[];
+  readonly verticesWgs84: readonly Wgs84LonLat[];
+  readonly measurementMode: SurveyGeometryMeasurementMode;
+  readonly planarCrsCode: string | null;
+  readonly allowEducationalExtrapolation?: boolean;
+  readonly nowIso?: string;
+}
+
+export type GeometryUpdateOutcome =
+  | {
+      readonly ok: true;
+      readonly value: SurveyGeometryRecord;
+      readonly measurement: GeometryMeasurementSummary;
+      readonly verticesChanged: boolean;
+    }
+  | {
+      readonly ok: false;
+      readonly code:
+        | 'invalid_name'
+        | 'invalid_geometry'
+        | 'unsupported_crs'
+        | 'out_of_scope'
+        | 'self_intersection'
+        | 'transform_failed';
+      readonly messageVi: string;
+    };
+
+function vertexListsEqual(
+  a: readonly Wgs84LonLat[],
+  b: readonly Wgs84LonLat[],
+): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i]![0] !== b[i]![0] || a[i]![1] !== b[i]![1]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Safely validates and updates a saved LineString or Polygon record.
+ * - Preserves the existing record completely on any validation failure (bow-tie, degenerate, unsupported CRS).
+ * - Recomputes metrics via Phase 03/04 engines.
+ * - Explicitly invalidates synthetic/imported provenance flags when vertices are edited.
+ */
+export function updateSurveyGeometryRecord(
+  existing: SurveyGeometryRecord,
+  patch: UpdateSurveyGeometryInput,
+): GeometryUpdateOutcome {
+  const cleanName = patch.name.trim();
+  if (cleanName.length === 0 || cleanName.length > 120) {
+    return {
+      ok: false,
+      code: 'invalid_name',
+      messageVi: 'Tên đối tượng hình học không được để trống và không vượt quá 120 ký tự.',
+    };
+  }
+
+  const normalizedVertices =
+    existing.kind === 'Polygon'
+      ? normalizeOpenPolygonRing(patch.verticesWgs84)
+      : patch.verticesWgs84;
+
+  const effectivePlanarCrs =
+    patch.measurementMode === 'projected_planar' ? patch.planarCrsCode : null;
+
+  const measured = measureSurveyGeometry({
+    kind: existing.kind,
+    verticesWgs84: normalizedVertices,
+    measurementMode: patch.measurementMode,
+    planarCrsCode: effectivePlanarCrs,
+    allowEducationalExtrapolation: patch.allowEducationalExtrapolation,
+  });
+
+  if (!measured.ok) {
+    return measured;
+  }
+
+  const verticesChanged = !vertexListsEqual(
+    existing.verticesWgs84,
+    normalizedVertices,
+  );
+  const nowIso = patch.nowIso ?? new Date().toISOString();
+
+  return {
+    ok: true,
+    verticesChanged,
+    measurement: measured.value,
+    value: {
+      ...existing,
+      schemaVersion: SURVEY_DATA_SCHEMA_VERSION,
+      name: cleanName,
+      description: patch.description.trim(),
+      tags: normalizeTags(patch.tags),
+      verticesWgs84: normalizedVertices,
+      measurementMode: patch.measurementMode,
+      planarCrsCode: effectivePlanarCrs,
+      provenance: verticesChanged ? 'map_draw' : existing.provenance,
+      isSyntheticExample: verticesChanged ? false : existing.isSyntheticExample,
+      importedOriginalId: verticesChanged ? null : existing.importedOriginalId,
+      updatedAtIso: nowIso,
+    },
+  };
+}
+
+/**
+ * Formats WGS 84 vertices for editable text display: one vertex per line in
+ * surveying geographic order `latitudeDeg, longitudeDeg` (φ, λ).
+ */
+export function formatWgs84VertexLines(
+  verticesWgs84: readonly Wgs84LonLat[],
+): string {
+  return verticesWgs84.map(([lon, lat]) => `${lat}, ${lon}`).join('\n');
+}
+
+export type ParseVertexLinesOutcome =
+  | { readonly ok: true; readonly verticesWgs84: readonly Wgs84LonLat[] }
+  | { readonly ok: false; readonly messageVi: string };
+
+/**
+ * Parses lines of `latitudeDeg, longitudeDeg` (separated by comma, semicolon, tab, or whitespace)
+ * into WGS 84 `[lon, lat]` tuples for geometry editing.
+ */
+export function parseWgs84VertexLines(raw: string): ParseVertexLinesOutcome {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length === 0) {
+    return {
+      ok: false,
+      messageVi: 'Vui lòng nhập danh sách đỉnh (mỗi dòng 1 cặp vĩ độ φ, kinh độ λ).',
+    };
+  }
+
+  const parsed: Wgs84LonLat[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]!;
+    const rawParts =
+      line.includes(';') || line.includes('\t')
+        ? line.split(/[;\t]+/)
+        : line.includes(',')
+          ? line.split(/\s*,\s*/)
+          : line.split(/\s+/);
+    const parts = rawParts
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0);
+    if (parts.length !== 2) {
+      return {
+        ok: false,
+        messageVi: `Dòng ${i + 1} ("${line}") phải gồm đúng 2 số: vĩ độ φ và kinh độ λ (ngăn cách bởi dấu phẩy, chấm phẩy hoặc khoảng trắng).`,
+      };
+    }
+    const latRes = parseDecimalDegreeInput(parts[0]!, 'latitude');
+    if (!latRes.ok) {
+      return {
+        ok: false,
+        messageVi: `Dòng ${i + 1} — Vĩ độ φ: ${latRes.message}`,
+      };
+    }
+    const lonRes = parseDecimalDegreeInput(parts[1]!, 'longitude');
+    if (!lonRes.ok) {
+      return {
+        ok: false,
+        messageVi: `Dòng ${i + 1} — Kinh độ λ: ${lonRes.message}`,
+      };
+    }
+    parsed.push([lonRes.value, latRes.value]);
+  }
+
+  return { ok: true, verticesWgs84: parsed };
 }

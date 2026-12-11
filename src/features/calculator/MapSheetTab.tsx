@@ -344,6 +344,7 @@ export function MapSheetTab({
             </label>
             <select
               id="sheet-crs-select"
+              name="mapSheetInputCrs"
               className="select-input"
               value={inputCrs}
               onChange={(e) => {
@@ -393,6 +394,7 @@ export function MapSheetTab({
               </label>
               <input
                 id="sheet-lat"
+                name="mapSheetLat"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -421,6 +423,7 @@ export function MapSheetTab({
               </label>
               <input
                 id="sheet-lon"
+                name="mapSheetLon"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -681,6 +684,7 @@ export function MapSheetTab({
           <div className="action-row">
             <input
               id="reverse-sheet-code"
+              name="reverseSheetCode"
               type="text"
               placeholder="Ví dụ: F-48 hoặc NF-48"
               value={codeInput}

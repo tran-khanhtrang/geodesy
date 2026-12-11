@@ -43,7 +43,7 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
             </p>
           </div>
           <span className="section-heading__count">
-            {FEATURE_ROUTES.length} / 8
+            {FEATURE_ROUTES.length} phân hệ chức năng
           </span>
         </div>
 
@@ -55,10 +55,9 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
             const feature = messages.features[route.id];
             const isSettings = route.id === 'settings';
             const isPositioning = route.id === 'positioning';
-            const isPhase02Module =
-              route.id === 'coordinate' ||
-              route.id === 'projection' ||
-              route.id === 'helmert';
+            const isPhase02Validated =
+              route.id === 'coordinate' || route.id === 'projection';
+            const isHelmert = route.id === 'helmert';
             const isPhase03Module = route.id === 'calculator';
             const isPhase04Module = route.id === 'map' || route.id === 'points';
 
@@ -66,18 +65,21 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
               ? messages.status.foundationActive
               : isPositioning
                 ? messages.status.phase01ImplementedAwaitingOwnerCheck
-                : isPhase02Module
+                : isPhase02Validated
                   ? messages.status.phase02ValidatedActive
-                  : isPhase03Module
-                    ? messages.status.phase03ValidatedActive
-                    : isPhase04Module
-                      ? messages.status.phase04Active
-                      : feature.plannedPhase.split('—')[0]?.trim();
+                  : isHelmert
+                    ? messages.status.phase02HelmertLimited
+                    : isPhase03Module
+                      ? messages.status.phase03ValidatedActive
+                      : isPhase04Module
+                        ? messages.status.phase04Active
+                        : feature.plannedPhase.split('—')[0]?.trim();
 
             const badgeClass =
               isSettings ||
               isPositioning ||
-              isPhase02Module ||
+              isPhase02Validated ||
+              isHelmert ||
               isPhase03Module ||
               isPhase04Module
                 ? 'module-card__badge module-card__badge--active'

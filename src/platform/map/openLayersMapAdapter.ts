@@ -226,6 +226,7 @@ export class OpenLayersMapController {
   private readonly callbacks: OpenLayersMapCallbacks;
   private readonly resizeObserver: ResizeObserver | null;
   private targetAttached = false;
+  private attachRafId: number | null = null;
 
   private readonly osmLayer: TileLayer<OSM>;
   private readonly graticuleLayer: Graticule;
@@ -339,11 +340,10 @@ export class OpenLayersMapController {
       HANOI_DEMO_CENTER_WGS84[1],
     ) ?? [0, 0];
 
-    const canAttachNow =
-      targetElement.clientWidth > 0 && targetElement.clientHeight > 0;
-
+    // Always construct detached first and attach inside requestAnimationFrame after CSS layout settles
+    // to prevent OpenLayers from warning on transient 0x0 container dimensions during initial mount.
     this.map = new Map({
-      target: canAttachNow ? targetElement : undefined,
+      target: undefined,
       layers: [
         this.osmLayer,
         this.graticuleLayer,
@@ -374,17 +374,39 @@ export class OpenLayersMapController {
         constrainRotation: 1,
       }),
     });
-    this.targetAttached = canAttachNow;
+    this.targetAttached = false;
 
     this.map.on('pointermove', this.handlePointerMove);
     this.map.on('singleclick', this.handleSingleClick);
+
+    const tryAttachTarget = () => {
+      if (this.disposed || this.targetAttached) {
+        return;
+      }
+      if (
+        targetElement.offsetWidth > 0 &&
+        targetElement.offsetHeight > 0
+      ) {
+        this.map.setTarget(targetElement);
+        this.targetAttached = true;
+      }
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      this.attachRafId = requestAnimationFrame(() => {
+        this.attachRafId = null;
+        tryAttachTarget();
+      });
+    } else {
+      tryAttachTarget();
+    }
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
         if (
           !this.disposed &&
-          targetElement.clientWidth > 0 &&
-          targetElement.clientHeight > 0
+          targetElement.offsetWidth > 0 &&
+          targetElement.offsetHeight > 0
         ) {
           if (!this.targetAttached) {
             this.map.setTarget(targetElement);
@@ -397,10 +419,6 @@ export class OpenLayersMapController {
       this.resizeObserver.observe(targetElement);
     } else {
       this.resizeObserver = null;
-      if (!this.targetAttached) {
-        this.map.setTarget(targetElement);
-        this.targetAttached = true;
-      }
     }
   }
 
@@ -968,8 +986,8 @@ export class OpenLayersMapController {
   updateSize(): void {
     if (
       !this.disposed &&
-      this.targetElement.clientWidth > 0 &&
-      this.targetElement.clientHeight > 0
+      this.targetElement.offsetWidth > 0 &&
+      this.targetElement.offsetHeight > 0
     ) {
       if (!this.targetAttached) {
         this.map.setTarget(this.targetElement);
@@ -982,6 +1000,10 @@ export class OpenLayersMapController {
 
   dispose(): void {
     this.disposed = true;
+    if (this.attachRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.attachRafId);
+      this.attachRafId = null;
+    }
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
     }

@@ -347,7 +347,15 @@ export function App() {
           </div>
         </header>
 
-        <main id="main-content" className="main-content" tabIndex={-1}>
+        <main
+          id="main-content"
+          className={
+            routeId === 'map'
+              ? 'main-content main-content--wide'
+              : 'main-content'
+          }
+          tabIndex={-1}
+        >
           {!recognized ? (
             <div className="route-warning" role="status">
               {messages.nav.unknownRouteBanner}

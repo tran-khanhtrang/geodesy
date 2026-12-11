@@ -59,5 +59,11 @@ describe('Vietnamese localization catalog and required identity copy', () => {
     expect(vi.about.initiationDateValue).toBe('10/12/2026');
     expect(vi.about.architectureValue).toBe('PC-first / Web-first / Mobile-ready');
     expect(vi.about.licenseValue).toBe('MIT');
+
+    // Phase 04A honest dashboard labels & no stale Phase 00 copy
+    expect(vi.home.modulesSectionHint).not.toContain('Phase 00');
+    expect(vi.status.phase02HelmertLimited).toContain('1 mốc ECEF');
+    expect(vi.status.phase04Active).toContain('Chờ nghiệm thu PC');
+    expect(vi.settings.platformValue).toContain('Phase 06');
   });
 });

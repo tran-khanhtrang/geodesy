@@ -302,6 +302,7 @@ export function DirectPointTab({
               </label>
               <select
                 id="direct-planar-frame"
+                name="directPlanarFrame"
                 className="select-input"
                 value={planarFrame}
                 onChange={(e) => {
@@ -368,6 +369,7 @@ export function DirectPointTab({
               </label>
               <input
                 id="direct-o1"
+                name="directOrigin1"
                 type="text"
                 inputMode="decimal"
                 value={origin1}
@@ -395,6 +397,7 @@ export function DirectPointTab({
               </label>
               <input
                 id="direct-o2"
+                name="directOrigin2"
                 type="text"
                 inputMode="decimal"
                 value={origin2}
@@ -420,6 +423,7 @@ export function DirectPointTab({
               </label>
               <input
                 id="direct-dist"
+                name="directDistance"
                 type="text"
                 inputMode="decimal"
                 value={distanceInput}
@@ -447,6 +451,7 @@ export function DirectPointTab({
               </label>
               <input
                 id="direct-azi"
+                name="directAzimuth"
                 type="text"
                 inputMode="decimal"
                 value={azimuthInput}

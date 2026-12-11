@@ -72,7 +72,7 @@ npm --version
 # Clean reproducible install using the committed lockfile
 npm ci
 
-# Static type checking, linting, and automated unit tests (15 files / 92 tests)
+# Static type checking, linting, and automated unit tests (15 files / 95 tests)
 npm run typecheck
 npm run lint
 npm test
@@ -108,20 +108,21 @@ npm run preview
 
 ---
 
-## Verification Summary & Open Gates (`v0.0.5`)
+## Verification Summary & Open Gates (`v0.0.5` — Phase 04A Audited)
 
-- **Automated Checks:** `npm ci --offline`, `npm run typecheck`, `npm run lint`, `npm test` (**15 test files / 92 tests PASS**), and `npm run build` all exit `0`.
+- **Automated Checks:** `npm run typecheck`, `npm run lint`, `npm test` (**15 test files / 95 tests PASS**), `npm run build`, and `npm audit --offline` (`0` vulnerabilities) all exit `0`.
 - **Independent Reference Agreement:**
   - Phase 02 2D transformations vs `pyproj 3.7.2 / PROJ 9.5.1`: max projected residual `4.479e-9 m`, max inverse residual `7.818e-9°`.
-  - Phase 02 3D ECEF `EPSG:6960` (`VN-2000 → WGS 84`): exact 4-decimal match (`0.0000 m`, single-point scope).
-  - Phase 03/04 WGS 84 geodesics vs `pyproj Geod(WGS84)`: `0.000e+0 m` inverse distance / polygon area residuals, `9.095e-13 m` polygon perimeter residual.
+  - Phase 02 3D ECEF `EPSG:6960` (`VN-2000 → WGS 84`): exact 4-decimal match (`0.0000 m`, single-point scope; plus 3-point internal algebraic/proj4 consistency check).
+  - Phase 03/04 WGS 84 geodesics vs `pyproj Geod(WGS84)`: `0.000e+0 m` inverse distance / polygon area residuals, `9.095e-13 m` polygon perimeter residual, `< 1e-12` Phase 03 ↔ Phase 04 identity.
   - Phase 04 analytical Web Mercator (`R = 6378137 m`): `0.000e+0 m` forward residual, `< 1e-13°` inverse roundtrip.
-- **Real-Browser Chrome QA (`http://localhost:4173/`, synthetic inputs only):** Verified `#/`, lazy-loaded `#/map`, `#/points`, **real IndexedDB persistence across full page reload**, cross-module `Đưa lên bản đồ` handoff, Phase 01–03 regressions, Dark theme, and `360×740` mobile layout (`0` console errors, `0` failed requests, `0` external network requests).
-- **Transparently Disclosed Open Items (`SP-0005` status: `PARTIAL`):**
+  - Phase 04A independent Python 3.11 stdlib inspection (`csv`, `json` + RFC 7946 CCW shoelace, `xml.etree.ElementTree`) of `samples/` & freshly exported CSV/GeoJSON/KML: **PASS** *(distinct from QGIS, which remains `NOT RUN`)*.
+- **Real-Browser Chrome QA:** Baseline Phase 04 Chrome QA on `http://localhost:4173/` (synthetic inputs only) **PASS** (`0` console errors, `0` failed requests, `0` external requests, real IndexedDB reload persistence verified); post-remediation Chrome visual check after Phase 04A layout/edit fixes is **`NOT RUN`** (Chrome remote debugging disabled) and included in the Owner Acceptance Checklist.
+- **Transparently Disclosed Open Items (`SP-0006` status: `PARTIAL`, retaining `v0.0.5`):**
   1. Physical Windows 11 PC live geolocation check (`REAL PC GEOLOCATION` — inherited from Phase 01).
-  2. Owner manual Windows 11 walkthrough across Phases 03–04.
-  3. Optional independent QGIS inspection of exported/sample files (`NOT RUN`).
-  4. Optional live OpenStreetMap tile smoke test (declined by default in automated checks to enforce zero external requests).
+  2. External multi-point `pyproj` / PROJ `cct` 3D ECEF benchmark (`pyproj`/`cct` not installed on workstation).
+  3. Owner Windows 11 walkthrough & post-fix visual confirmation of wide `#/map` layout and saved geometry editing on `http://localhost:4173/`.
+  4. Optional independent QGIS inspection & optional live OpenStreetMap tile smoke test (`NOT RUN`).
 
 ---
 
@@ -156,7 +157,10 @@ Original source code in this repository is intended under the **MIT License**. R
 - [docs/GEODESY_NOTES.md](docs/GEODESY_NOTES.md) — Living course notebook with explicit verification status
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Phases 00–07 and owner approval gates
 - [docs/VALIDATION_PLAN.md](docs/VALIDATION_PLAN.md) — Authoritative benchmark & numerical verification plan
-- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Observed Phase 02–04 verification report & limitations
+- [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) — Observed Phase 02–04A verification report & limitations
+- [docs/AUDIT_REQUIREMENTS_MATRIX.md](docs/AUDIT_REQUIREMENTS_MATRIX.md) — Phase 04A exhaustive requirements traceability matrix (75 rows)
+- [docs/AUDIT_GAP_REGISTER.md](docs/AUDIT_GAP_REGISTER.md) — Phase 04A defect register (`GAP-001`–`GAP-011`) & resolutions
+- [docs/AUDIT_REPORT_PHASE_04A.md](docs/AUDIT_REPORT_PHASE_04A.md) — Phase 04A comprehensive audit report, owner checklist & release gate decision
 - [docs/CHAPTER_04_EVIDENCE.md](docs/CHAPTER_04_EVIDENCE.md) — Vietnamese reproducible examples, Chapter 4 report evidence guide & handover checklist
 - [docs/DECISIONS.md](docs/DECISIONS.md) — Architectural Decision Records (ADRs)
 - [CHANGELOG.md](CHANGELOG.md) — Version history
@@ -170,7 +174,7 @@ Original source code in this repository is intended under the **MIT License**. R
 - **Phase 02 (Implemented — `v0.0.3`, `SP-0003` `PARTIAL`):** Coordinate Engine (`proj4@2.23.0`, 8 CRS presets, `EPSG:6960`, PROJ 9.5.1 2D + single-point 3D ECEF verification).
 - **Phase 03 (Implemented — `v0.0.4`, `SP-0004` `PARTIAL`):** Surveying Calculator (5 operational tabs, QCVN 75 1:1M sheets, `geographiclib-geodesic@2.2.0`).
 - **Phase 04 (Implemented — `v0.0.5`, `SP-0005` `PARTIAL`):** Web GIS & Survey Points (`ol@10.11.0`, local-only default map + opt-in OSM, VN-2000 1:1M sheet overlay, IndexedDB persistence, CSV/GeoJSON/KML local import/export, cross-module handoffs).
-- **Recommended Next Step:** Focused stabilization & release-readiness audit before PWA/Android packaging.
+- **Phase 04A (Audited — `v0.0.5` retained, `SP-0006` `PARTIAL`):** Comprehensive Audit & Gap Closure (7 actionable defects closed, 15/15 test suites / 95/95 tests PASS, full-width `#/map` + expand toggle, saved geometry editing, honest badges, no-cache preview headers; `v0.1.0 — Academic Preview` held until owner acceptance & multi-point 3D ECEF gates pass).
 - **Phase 05:** PWA / Mobile Web (installability, offline shell/calculation; offline maps evaluated separately).
 - **Phase 06:** Android Packaging via Capacitor (`webDir: dist`, reserved ID `vn.khanhtrang.tlugeodesylab`).
 - **Phase 07:** Optional research extensions (hydrology / remote sensing).

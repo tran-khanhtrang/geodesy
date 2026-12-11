@@ -344,6 +344,7 @@ export function PolygonTab() {
               </label>
               <select
                 id="poly-planar-frame"
+                name="polygonPlanarFrame"
                 className="select-input"
                 value={planarFrame}
                 onChange={(e) => {
@@ -408,6 +409,8 @@ export function PolygonTab() {
               <div key={row.id} className="vertex-row">
                 <span className="vertex-row__index">P{idx + 1}</span>
                 <input
+                  id={`poly-v-${row.id}-first`}
+                  name={`polyVertexFirst_${idx + 1}`}
                   type="text"
                   inputMode="decimal"
                   aria-label={`Đỉnh ${idx + 1} ${mode === 'planar' ? 'X Northing' : 'Vĩ độ'}`}
@@ -418,6 +421,8 @@ export function PolygonTab() {
                   className="text-input"
                 />
                 <input
+                  id={`poly-v-${row.id}-second`}
+                  name={`polyVertexSecond_${idx + 1}`}
                   type="text"
                   inputMode="decimal"
                   aria-label={`Đỉnh ${idx + 1} ${mode === 'planar' ? 'Y Easting' : 'Kinh độ'}`}
@@ -475,6 +480,8 @@ export function PolygonTab() {
           <summary>Dán nhanh danh sách đỉnh (Tab hoặc &ldquo;;&rdquo;)</summary>
           <div className="paste-details__body">
             <textarea
+              id="poly-paste-vertices"
+              name="polygonPasteVertices"
               rows={4}
               className="text-input"
               placeholder={

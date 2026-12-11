@@ -20,13 +20,19 @@ interface HelmertScreenProps {
   readonly onBackHome: () => void;
 }
 
-// Synthetic educational ECEF point derived from fixed example (21.0285° N, 105.8542° E, h = 0 m on WGS 84).
-// Explicitly synthetic — NOT any real user's coordinates.
+// Synthetic educational ECEF points (explicitly synthetic — NOT field survey or user location):
+// 1) WGS 84 ECEF from fixed example (21.0285° N, 105.8542° E, h = 0 m on WGS 84) for inverse direction (WGS 84 -> VN-2000).
 const SYNTHETIC_WGS84_ECEF = geodeticToEcef(
   EDUCATIONAL_COORDINATE_EXAMPLE.longitudeDeg,
   EDUCATIONAL_COORDINATE_EXAMPLE.latitudeDeg,
   0,
 );
+// 2) VN-2000 ECEF benchmark matching the independently supplied pyproj 3.7.2 / PROJ 9.5.1 forward (VN-2000 -> WGS 84) case.
+const SYNTHETIC_VN2000_ECEF: EcefCartesianPoint = {
+  xMeters: -1626910.9615855746,
+  yMeters: 5729407.884609878,
+  zMeters: 2274451.3683186006,
+};
 
 const NORMALIZED_EPSG_6960 = normalizeHelmertToPositionVector(
   EPSG_6960_OPERATION.rawParameters,
@@ -124,11 +130,17 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
     setResultIsStale(false);
   };
 
+  const activeSamplePoint =
+    direction === 'forward' ? SYNTHETIC_VN2000_ECEF : SYNTHETIC_WGS84_ECEF;
+  const activeSampleDatumLabel =
+    direction === 'forward'
+      ? 'VN-2000 (chiều thuận VN-2000 → WGS 84, khớp mốc đối chiếu PROJ 9.5.1)'
+      : 'WGS 84 (chiều nghịch WGS 84 → VN-2000, từ 21.0285° N, 105.8542° E, h = 0 m)';
+
   const handleFillSyntheticSample = () => {
-    setDirection('inverse');
-    setXInput(SYNTHETIC_WGS84_ECEF.xMeters.toFixed(4));
-    setYInput(SYNTHETIC_WGS84_ECEF.yMeters.toFixed(4));
-    setZInput(SYNTHETIC_WGS84_ECEF.zMeters.toFixed(4));
+    setXInput(activeSamplePoint.xMeters.toFixed(4));
+    setYInput(activeSamplePoint.yMeters.toFixed(4));
+    setZInput(activeSamplePoint.zMeters.toFixed(4));
     setXError(null);
     setYError(null);
     setZError(null);
@@ -405,17 +417,17 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
 
         <div className="example-box">
           <p className="example-box__text">
-            <strong>Điểm ECEF mẫu tổng hợp (WGS 84, từ 21.0285° N, 105.8542° E, h = 0 m):</strong>{' '}
-            X = <code>{SYNTHETIC_WGS84_ECEF.xMeters.toFixed(4)} m</code>, Y ={' '}
-            <code>{SYNTHETIC_WGS84_ECEF.yMeters.toFixed(4)} m</code>, Z ={' '}
-            <code>{SYNTHETIC_WGS84_ECEF.zMeters.toFixed(4)} m</code>.
+            <strong>Điểm ECEF mẫu tổng hợp ({activeSampleDatumLabel}):</strong>{' '}
+            X = <code>{activeSamplePoint.xMeters.toFixed(4)} m</code>, Y ={' '}
+            <code>{activeSamplePoint.yMeters.toFixed(4)} m</code>, Z ={' '}
+            <code>{activeSamplePoint.zMeters.toFixed(4)} m</code>.
           </p>
           <button
             type="button"
             className="btn btn--ghost"
             onClick={handleFillSyntheticSample}
           >
-            Điền điểm ECEF mẫu
+            Điền điểm ECEF mẫu ({direction === 'forward' ? 'VN-2000' : 'WGS 84'})
           </button>
         </div>
 
@@ -427,6 +439,7 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
               </label>
               <select
                 id="ecef-direction"
+                name="ecefDirection"
                 className="select-input"
                 value={direction}
                 onChange={(e) => {
@@ -449,6 +462,7 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
               </label>
               <select
                 id="ecef-convention"
+                name="ecefConvention"
                 className="select-input"
                 value={convention}
                 onChange={(e) => {
@@ -473,6 +487,7 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
               </label>
               <input
                 id="ecef-x"
+                name="ecefX"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -499,6 +514,7 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
               </label>
               <input
                 id="ecef-y"
+                name="ecefY"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
@@ -525,6 +541,7 @@ export function HelmertScreen({ messages, onBackHome }: HelmertScreenProps) {
               </label>
               <input
                 id="ecef-z"
+                name="ecefZ"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"

@@ -13,6 +13,9 @@ export default defineConfig({
     host: 'localhost',
     port: 4173,
     strictPort: false,
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+    },
   },
   test: {
     include: ['tests/**/*.test.ts'],

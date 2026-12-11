@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   circularAngleDiffDeg,
+  computeWgs84GeodesicPolygon,
   solveWgs84GeodesicInverse,
 } from '../src/core/geodesy/index.ts';
 import {
@@ -10,7 +11,10 @@ import {
   classifyWgs84ClickOnVn2000Sheet,
   createSurveyPointRecord,
   DEMO_REFERENCE_CONSTANTS,
+  formatWgs84VertexLines,
   measureSurveyGeometry,
+  parseWgs84VertexLines,
+  updateSurveyGeometryRecord,
   updateSurveyPointRecord,
   WEB_MERCATOR_HALF_WORLD_M,
   WEB_MERCATOR_RADIUS_M,
@@ -323,5 +327,156 @@ describe('Phase 04 Pure GIS Core — Web Mercator, Map Sheets, Points & Measurem
       expect(vnPlanar.value.methodLabelVi).toContain('EPSG:5897');
       expect(vnPlanar.value.areaSqM).toBeGreaterThan(1_100_000);
     }
+
+    // Cross-module consistency: Phase 04 measureSurveyGeometry matches Phase 03 kernels identically
+    const directInv = solveWgs84GeodesicInverse(
+      {
+        latitudeDeg: DEMO_REFERENCE_CONSTANTS.pointA.latDeg,
+        longitudeDeg: DEMO_REFERENCE_CONSTANTS.pointA.lonDeg,
+      },
+      {
+        latitudeDeg: DEMO_REFERENCE_CONSTANTS.pointB.latDeg,
+        longitudeDeg: DEMO_REFERENCE_CONSTANTS.pointB.lonDeg,
+      },
+    );
+    expect(directInv.ok).toBe(true);
+    if (
+      directInv.ok &&
+      lineMeasured.ok &&
+      lineMeasured.value.kind === 'LineString'
+    ) {
+      expect(
+        Math.abs(
+          lineMeasured.value.totalLengthMeters -
+            directInv.value.distanceMeters,
+        ),
+      ).toBeLessThanOrEqual(1e-12);
+    }
+
+    const directPoly = computeWgs84GeodesicPolygon(
+      demoPoly.verticesWgs84.map(([lon, lat]) => ({
+        latitudeDeg: lat,
+        longitudeDeg: lon,
+      })),
+    );
+    expect(directPoly.ok).toBe(true);
+    if (
+      directPoly.ok &&
+      polyMeasured.ok &&
+      polyMeasured.value.kind === 'Polygon'
+    ) {
+      expect(
+        Math.abs(polyMeasured.value.areaSqM - directPoly.value.areaSqM),
+      ).toBeLessThanOrEqual(1e-12);
+      expect(
+        Math.abs(
+          polyMeasured.value.perimeterMeters -
+            directPoly.value.perimeterMeters,
+        ),
+      ).toBeLessThanOrEqual(1e-12);
+    }
+  });
+
+  it('safely edits saved geometries, parses vertex lines, and preserves existing record on invalid/bow-tie edits', () => {
+    const demo = buildSyntheticDemoDataset();
+    const origPoly = demo.geometries.find((g) => g.kind === 'Polygon')!;
+    const origSnapshot = JSON.stringify(origPoly);
+
+    // Formatting & parsing roundtrip (supports comma, semicolon+decimal-comma, whitespace)
+    const formatted = formatWgs84VertexLines(origPoly.verticesWgs84);
+    const reparsed = parseWgs84VertexLines(formatted);
+    expect(reparsed.ok).toBe(true);
+    if (reparsed.ok) {
+      expect(reparsed.verticesWgs84).toEqual(origPoly.verticesWgs84);
+    }
+
+    const viLocaleLines = parseWgs84VertexLines(
+      '21,0000; 105,0000\n21,0000; 105,0100\n21,0100; 105,0100',
+    );
+    expect(viLocaleLines.ok).toBe(true);
+    if (viLocaleLines.ok) {
+      expect(viLocaleLines.verticesWgs84).toEqual([
+        [105, 21],
+        [105.01, 21],
+        [105.01, 21.01],
+      ]);
+    }
+
+    expect(parseWgs84VertexLines('21.0285').ok).toBe(false);
+    expect(parseWgs84VertexLines('95.0, 105.0').ok).toBe(false);
+
+    // Metadata-only edit keeps provenance and synthetic badge intact
+    const metaOnly = updateSurveyGeometryRecord(origPoly, {
+      name: 'Đa giác đã đổi tên',
+      description: 'Cập nhật ghi chú học tập',
+      tags: ['audit', 'demo'],
+      verticesWgs84: origPoly.verticesWgs84,
+      measurementMode: 'wgs84_geodesic',
+      planarCrsCode: null,
+    });
+    expect(metaOnly.ok).toBe(true);
+    if (metaOnly.ok) {
+      expect(metaOnly.verticesChanged).toBe(false);
+      expect(metaOnly.value.isSyntheticExample).toBe(true);
+      expect(metaOnly.value.provenance).toBe(origPoly.provenance);
+    }
+
+    // Vertex edit recomputes metrics and invalidates synthetic flag
+    const vertexEdit = updateSurveyGeometryRecord(origPoly, {
+      name: 'Đa giác sau chỉnh sửa đỉnh',
+      description: 'Mở rộng đỉnh thứ 3',
+      tags: ['edited'],
+      verticesWgs84: [
+        [105.0, 21.0],
+        [105.02, 21.0],
+        [105.02, 21.01],
+        [105.0, 21.01],
+      ],
+      measurementMode: 'wgs84_geodesic',
+      planarCrsCode: null,
+    });
+    expect(vertexEdit.ok).toBe(true);
+    if (vertexEdit.ok && vertexEdit.measurement.kind === 'Polygon') {
+      expect(vertexEdit.verticesChanged).toBe(true);
+      expect(vertexEdit.value.isSyntheticExample).toBe(false);
+      expect(vertexEdit.value.provenance).toBe('map_draw');
+      expect(vertexEdit.measurement.areaSqM).toBeGreaterThan(2_200_000);
+    }
+
+    // Invalid bow-tie edit is rejected and does NOT mutate existing record
+    const bowTieEdit = updateSurveyGeometryRecord(origPoly, {
+      name: 'Đa giác tự cắt không hợp lệ',
+      description: '',
+      tags: [],
+      verticesWgs84: [
+        [105.0, 21.0],
+        [105.01, 21.01],
+        [105.0, 21.01],
+        [105.01, 21.0],
+      ],
+      measurementMode: 'wgs84_geodesic',
+      planarCrsCode: null,
+    });
+    expect(bowTieEdit.ok).toBe(false);
+    if (!bowTieEdit.ok) {
+      expect(bowTieEdit.code).toBe('self_intersection');
+    }
+
+    // EPSG:3857 planar edit is rejected
+    const badCrsEdit = updateSurveyGeometryRecord(origPoly, {
+      name: 'Đo phẳng sai CRS',
+      description: '',
+      tags: [],
+      verticesWgs84: origPoly.verticesWgs84,
+      measurementMode: 'projected_planar',
+      planarCrsCode: 'EPSG:3857',
+    });
+    expect(badCrsEdit.ok).toBe(false);
+    if (!badCrsEdit.ok) {
+      expect(badCrsEdit.code).toBe('unsupported_crs');
+    }
+
+    // Original record remains completely untouched
+    expect(JSON.stringify(origPoly)).toBe(origSnapshot);
   });
 });

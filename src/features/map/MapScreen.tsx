@@ -15,10 +15,14 @@ import {
   buildVn2000MapSheetOverlayFeatures,
   classifyWgs84ClickOnVn2000Sheet,
   createSurveyPointRecord,
+  formatWgs84VertexLines,
   generateStableRecordId,
   measureSurveyGeometry,
   normalizeOpenPolygonRing,
+  parseWgs84VertexLines,
   SUPPORTED_PLANAR_MEASUREMENT_CRS,
+  updateSurveyGeometryRecord,
+  updateSurveyPointRecord,
   type GeometryMeasurementOutcome,
   type MapSheetClickClassification,
   type MapSheetOverlayFeature,
@@ -138,6 +142,8 @@ export function MapScreen({
   onNavigateToPoints,
 }: MapScreenProps) {
   const mapHostRef = useRef<HTMLDivElement | null>(null);
+  const mapStageRef = useRef<HTMLDivElement | null>(null);
+  const enteredNativeFullscreenRef = useRef<boolean>(false);
   const controllerRef = useRef<OpenLayersMapController | null>(null);
   const posProviderRef = useRef<BrowserPositioningProvider | null>(null);
 
@@ -147,9 +153,10 @@ export function MapScreen({
     [],
   );
 
-  // Panels collapsible state
+  // Panels collapsible state & map expanded/fullscreen state
   const [leftPanelOpen, setLeftPanelOpen] = useState<boolean>(true);
   const [rightPanelOpen, setRightPanelOpen] = useState<boolean>(true);
+  const [mapExpanded, setMapExpanded] = useState<boolean>(false);
 
   // Layer visibility & OSM explicit opt-in disclosure
   const [layers, setLayers] = useState<MapLayerVisibility>(
@@ -216,6 +223,31 @@ export function MapScreen({
   const [draftDescInput, setDraftDescInput] = useState<string>('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
+  // Deliberate Edit forms for saved points and saved geometries in Inspector
+  const [editingSavedPointId, setEditingSavedPointId] = useState<string | null>(
+    null,
+  );
+  const [editPtName, setEditPtName] = useState<string>('');
+  const [editPtCategory, setEditPtCategory] =
+    useState<SurveyPointCategory>('survey_point');
+  const [editPtCrs, setEditPtCrs] = useState<RegisteredCrsCode>('EPSG:4326');
+  const [editPtFirst, setEditPtFirst] = useState<string>('');
+  const [editPtSecond, setEditPtSecond] = useState<string>('');
+  const [editPtDesc, setEditPtDesc] = useState<string>('');
+  const [editPtError, setEditPtError] = useState<string | null>(null);
+
+  const [editingSavedGeomId, setEditingSavedGeomId] = useState<string | null>(
+    null,
+  );
+  const [editGeomName, setEditGeomName] = useState<string>('');
+  const [editGeomDesc, setEditGeomDesc] = useState<string>('');
+  const [editGeomMode, setEditGeomMode] =
+    useState<SurveyGeometryMeasurementMode>('wgs84_geodesic');
+  const [editGeomPlanarCrs, setEditGeomPlanarCrs] =
+    useState<RegisteredCrsCode>('EPSG:5897');
+  const [editGeomVerticesText, setEditGeomVerticesText] = useState<string>('');
+  const [editGeomError, setEditGeomError] = useState<string | null>(null);
+
   // Quick vector import preview (GeoJSON / KML)
   const [importPreview, setImportPreview] =
     useState<ImportPreviewResult | null>(null);
@@ -280,6 +312,8 @@ export function MapScreen({
           onMapSelectClick: (hit: MapFeatureClickHit, wgs84: Wgs84LonLat) => {
             const snap = latestDataRef.current;
             setConfirmDeleteId(null);
+            setEditingSavedPointId(null);
+            setEditingSavedGeomId(null);
             setRightPanelOpen(true);
 
             if (hit.hitKind === 'saved_point') {
@@ -530,13 +564,65 @@ export function MapScreen({
     return () => window.removeEventListener('keydown', handleKey);
   }, [mode]);
 
-  // Update canvas size when panels expand/collapse
+  // Update canvas size when panels expand/collapse or expanded map mode toggles
   useEffect(() => {
     const timer = window.setTimeout(() => {
       controllerRef.current?.updateSize();
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [leftPanelOpen, rightPanelOpen]);
+  }, [leftPanelOpen, rightPanelOpen, mapExpanded]);
+
+  // Sync native browser Fullscreen exit (e.g., browser Esc) & Escape fallback for CSS expanded mode
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const stage = mapStageRef.current;
+      if (document.fullscreenElement === stage) {
+        enteredNativeFullscreenRef.current = true;
+      } else if (enteredNativeFullscreenRef.current) {
+        enteredNativeFullscreenRef.current = false;
+        setMapExpanded(false);
+      }
+      window.setTimeout(() => controllerRef.current?.updateSize(), 60);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () =>
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mapExpanded || mode !== 'pan_select') {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (document.fullscreenElement === mapStageRef.current) {
+          void document.exitFullscreen().catch(() => {});
+        }
+        enteredNativeFullscreenRef.current = false;
+        setMapExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mapExpanded, mode]);
+
+  const handleToggleMapExpanded = useCallback(() => {
+    if (mapExpanded) {
+      if (document.fullscreenElement === mapStageRef.current) {
+        void document.exitFullscreen().catch(() => {});
+      }
+      enteredNativeFullscreenRef.current = false;
+      setMapExpanded(false);
+      return;
+    }
+    setMapExpanded(true);
+    const stage = mapStageRef.current;
+    if (stage && typeof stage.requestFullscreen === 'function') {
+      void stage.requestFullscreen().catch(() => {
+        // Safe fallback: CSS .map-stage--expanded already expands the map cleanly.
+      });
+    }
+  }, [mapExpanded]);
 
   // Compute selected feature key for map styling
   const selectedFeatureKey = useMemo<string | null>(() => {
@@ -1210,6 +1296,8 @@ export function MapScreen({
         ? await store.deletePoint(id)
         : await store.deleteGeometry(id);
     setConfirmDeleteId(null);
+    setEditingSavedPointId(null);
+    setEditingSavedGeomId(null);
     if (outcome.ok) {
       setSelection({ kind: 'none' });
       setStatusMessage({
@@ -1219,6 +1307,158 @@ export function MapScreen({
     } else {
       setStatusMessage({ kind: 'error', text: outcome.messageVi });
     }
+  };
+
+  const openEditSavedPoint = (pt: SurveyPointRecord) => {
+    setEditingSavedPointId(pt.id);
+    setConfirmDeleteId(null);
+    setEditPtName(pt.name);
+    setEditPtCategory(pt.category);
+    const crs = getCrsPreset(pt.original.crsCode)?.code ?? 'EPSG:4326';
+    setEditPtCrs(crs);
+    if (pt.original.kind === 'geographic') {
+      setEditPtFirst(String(pt.original.latitudeDeg));
+      setEditPtSecond(String(pt.original.longitudeDeg));
+    } else {
+      setEditPtFirst(String(pt.original.northingM));
+      setEditPtSecond(String(pt.original.eastingM));
+    }
+    setEditPtDesc(pt.description);
+    setEditPtError(null);
+  };
+
+  const handleSaveEditedPoint = async (
+    existing: SurveyPointRecord,
+    event: React.FormEvent,
+  ) => {
+    event.preventDefault();
+    setEditPtError(null);
+    const preset = getCrsPreset(editPtCrs)!;
+    let original: OriginalCoordinateRecord;
+    if (preset.kind === 'geographic') {
+      const latRes = parseDecimalDegreeInput(editPtFirst, 'latitude');
+      const lonRes = parseDecimalDegreeInput(editPtSecond, 'longitude');
+      if (!latRes.ok) {
+        setEditPtError(`Vĩ độ (φ): ${latRes.message}`);
+        return;
+      }
+      if (!lonRes.ok) {
+        setEditPtError(`Kinh độ (λ): ${lonRes.message}`);
+        return;
+      }
+      original = {
+        kind: 'geographic',
+        crsCode: preset.code,
+        latitudeDeg: latRes.value,
+        longitudeDeg: lonRes.value,
+        unit: 'degree',
+      };
+    } else {
+      const xRes = parseSignedDecimalMeterInput(
+        editPtFirst,
+        'X (Northing / Bắc)',
+      );
+      const yRes = parseSignedDecimalMeterInput(
+        editPtSecond,
+        'Y (Easting / Đông)',
+      );
+      if (!xRes.ok) {
+        setEditPtError(xRes.message);
+        return;
+      }
+      if (!yRes.ok) {
+        setEditPtError(yRes.message);
+        return;
+      }
+      original = {
+        kind: 'projected',
+        crsCode: preset.code,
+        northingM: xRes.value,
+        eastingM: yRes.value,
+        unit: 'meter',
+        surveyingXYConvention: 'vietnam_x_north_y_east',
+      };
+    }
+
+    const updated = updateSurveyPointRecord(existing, {
+      name: editPtName,
+      category: editPtCategory,
+      description: editPtDesc,
+      tags: existing.tags,
+      original,
+      heightMeters: existing.heightMeters,
+      heightType: existing.heightType,
+      verticalReference: existing.verticalReference,
+    });
+    if (!updated.ok) {
+      setEditPtError(updated.messageVi);
+      return;
+    }
+    const outcome = await store.savePoint(updated.value);
+    if (!outcome.ok) {
+      setEditPtError(outcome.messageVi);
+      return;
+    }
+    setEditingSavedPointId(null);
+    setStatusMessage({
+      kind: 'success',
+      text: `Đã cập nhật điểm đo "${updated.value.name}" trong bộ lưu trữ cục bộ.`,
+    });
+  };
+
+  const openEditSavedGeometry = (geom: SurveyGeometryRecord) => {
+    setEditingSavedGeomId(geom.id);
+    setConfirmDeleteId(null);
+    setEditGeomName(geom.name);
+    setEditGeomDesc(geom.description);
+    setEditGeomMode(geom.measurementMode);
+    setEditGeomPlanarCrs(
+      (geom.planarCrsCode as RegisteredCrsCode | null) ?? 'EPSG:5897',
+    );
+    setEditGeomVerticesText(formatWgs84VertexLines(geom.verticesWgs84));
+    setEditGeomError(null);
+  };
+
+  const handleSaveEditedGeometry = async (
+    existing: SurveyGeometryRecord,
+    event: React.FormEvent,
+  ) => {
+    event.preventDefault();
+    setEditGeomError(null);
+    const parsedVerts = parseWgs84VertexLines(editGeomVerticesText);
+    if (!parsedVerts.ok) {
+      setEditGeomError(parsedVerts.messageVi);
+      return;
+    }
+    const updated = updateSurveyGeometryRecord(existing, {
+      name: editGeomName,
+      description: editGeomDesc,
+      tags: existing.tags,
+      verticesWgs84: parsedVerts.verticesWgs84,
+      measurementMode: editGeomMode,
+      planarCrsCode:
+        editGeomMode === 'projected_planar' ? editGeomPlanarCrs : null,
+    });
+    if (!updated.ok) {
+      setEditGeomError(
+        `Không thể lưu sửa đổi (hình học cũ vẫn được giữ nguyên): ${updated.messageVi}`,
+      );
+      return;
+    }
+    const outcome = await store.saveGeometry(updated.value);
+    if (!outcome.ok) {
+      setEditGeomError(outcome.messageVi);
+      return;
+    }
+    setEditingSavedGeomId(null);
+    setMeasurementMode(updated.value.measurementMode);
+    if (updated.value.planarCrsCode) {
+      setPlanarCrsCode(updated.value.planarCrsCode as RegisteredCrsCode);
+    }
+    setStatusMessage({
+      kind: 'success',
+      text: `Đã cập nhật ${updated.value.kind === 'LineString' ? 'đường đo' : 'đa giác'} "${updated.value.name}" và tính lại kết quả đo.`,
+    });
   };
 
   const handleZoomToSelection = () => {
@@ -1480,6 +1720,14 @@ export function MapScreen({
             onClick={() => setRightPanelOpen((open) => !open)}
           >
             {rightPanelOpen ? 'Ẩn chi tiết' : 'Hiện chi tiết'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            aria-pressed={mapExpanded}
+            onClick={handleToggleMapExpanded}
+          >
+            {mapExpanded ? 'Thu gọn bản đồ' : 'Mở rộng bản đồ'}
           </button>
         </div>
       </div>
@@ -1962,7 +2210,12 @@ export function MapScreen({
         ) : null}
 
         {/* CENTER DOMINANT MAP CANVAS */}
-        <div className="map-stage">
+        <div
+          ref={mapStageRef}
+          className={
+            mapExpanded ? 'map-stage map-stage--expanded' : 'map-stage'
+          }
+        >
           {mapInitError ? (
             <div className="alert alert--error" role="alert">
               {mapInitError}
@@ -2023,6 +2276,19 @@ export function MapScreen({
                     Tới mục chọn
                   </button>
                 ) : null}
+                <button
+                  type="button"
+                  className="map-ctrl-btn map-ctrl-btn--text"
+                  aria-pressed={mapExpanded}
+                  title={
+                    mapExpanded
+                      ? 'Thu gọn bản đồ về giao diện làm việc (Esc)'
+                      : 'Mở rộng bản đồ toàn màn hình'
+                  }
+                  onClick={handleToggleMapExpanded}
+                >
+                  {mapExpanded ? 'Thu gọn bản đồ' : 'Toàn khung'}
+                </button>
               </div>
 
               {/* Top-right compact North arrow */}
@@ -2216,7 +2482,152 @@ export function MapScreen({
                     >
                       Thu phóng
                     </button>
+                    {selection.kind === 'saved_point' && selectedSavedPoint ? (
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => openEditSavedPoint(selectedSavedPoint)}
+                      >
+                        Sửa điểm
+                      </button>
+                    ) : null}
                   </div>
+
+                  {selection.kind === 'saved_point' &&
+                  selectedSavedPoint &&
+                  editingSavedPointId === selectedSavedPoint.id ? (
+                    <form
+                      className="save-box"
+                      onSubmit={(e) =>
+                        void handleSaveEditedPoint(selectedSavedPoint, e)
+                      }
+                    >
+                      <h4 className="save-box__title">Chỉnh sửa điểm đã lưu</h4>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-name" className="form-label">
+                          Tên điểm *
+                        </label>
+                        <input
+                          id="map-edit-pt-name"
+                          name="editSavedPointName"
+                          type="text"
+                          required
+                          className="form-input"
+                          value={editPtName}
+                          onChange={(e) => setEditPtName(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-cat" className="form-label">
+                          Phân loại
+                        </label>
+                        <select
+                          id="map-edit-pt-cat"
+                          name="editSavedPointCategory"
+                          className="form-input"
+                          value={editPtCategory}
+                          onChange={(e) =>
+                            setEditPtCategory(
+                              e.target.value as SurveyPointCategory,
+                            )
+                          }
+                        >
+                          {Object.entries(SURVEY_POINT_CATEGORY_LABELS_VI).map(
+                            ([k, label]) => (
+                              <option key={k} value={k}>
+                                {label}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-crs" className="form-label">
+                          Hệ quy chiếu gốc
+                        </label>
+                        <select
+                          id="map-edit-pt-crs"
+                          name="editSavedPointCrs"
+                          className="form-input"
+                          value={editPtCrs}
+                          onChange={(e) =>
+                            setEditPtCrs(e.target.value as RegisteredCrsCode)
+                          }
+                        >
+                          {SUPPORTED_CRS_LIST.map((preset) => (
+                            <option key={preset.code} value={preset.code}>
+                              {preset.code} — {preset.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-first" className="form-label">
+                          {getCrsPreset(editPtCrs)?.kind === 'geographic'
+                            ? 'Vĩ độ φ (độ)'
+                            : 'X — Northing / Bắc (m)'}
+                        </label>
+                        <input
+                          id="map-edit-pt-first"
+                          name="editSavedPointFirst"
+                          type="text"
+                          inputMode="decimal"
+                          className="form-input"
+                          value={editPtFirst}
+                          onChange={(e) => setEditPtFirst(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-second" className="form-label">
+                          {getCrsPreset(editPtCrs)?.kind === 'geographic'
+                            ? 'Kinh độ λ (độ)'
+                            : 'Y — Easting / Đông (m)'}
+                        </label>
+                        <input
+                          id="map-edit-pt-second"
+                          name="editSavedPointSecond"
+                          type="text"
+                          inputMode="decimal"
+                          className="form-input"
+                          value={editPtSecond}
+                          onChange={(e) => setEditPtSecond(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-pt-desc" className="form-label">
+                          Ghi chú
+                        </label>
+                        <input
+                          id="map-edit-pt-desc"
+                          name="editSavedPointDesc"
+                          type="text"
+                          className="form-input"
+                          value={editPtDesc}
+                          onChange={(e) => setEditPtDesc(e.target.value)}
+                        />
+                      </div>
+                      {editPtError ? (
+                        <p className="field-error" role="alert">
+                          {editPtError}
+                        </p>
+                      ) : null}
+                      <div className="inline-actions">
+                        <button type="submit" className="btn btn--primary btn--sm">
+                          Lưu thay đổi
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setEditingSavedPointId(null);
+                            setEditPtError(null);
+                          }}
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
 
                   {selection.kind === 'temp_point' ? (
                     <div className="save-box">
@@ -2502,6 +2913,168 @@ export function MapScreen({
                     <p className="field-hint">
                       {activeMeasurement.value.notesVi[0]}
                     </p>
+                  ) : null}
+
+                  {selection.kind === 'saved_geometry' && selectedSavedGeometry ? (
+                    <div className="inline-actions">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() =>
+                          openEditSavedGeometry(selectedSavedGeometry)
+                        }
+                      >
+                        Sửa hình học
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        onClick={handleZoomToSelection}
+                      >
+                        Thu phóng
+                      </button>
+                    </div>
+                  ) : null}
+
+                  {selection.kind === 'saved_geometry' &&
+                  selectedSavedGeometry &&
+                  editingSavedGeomId === selectedSavedGeometry.id ? (
+                    <form
+                      className="save-box"
+                      onSubmit={(e) =>
+                        void handleSaveEditedGeometry(selectedSavedGeometry, e)
+                      }
+                    >
+                      <h4 className="save-box__title">
+                        Chỉnh sửa{' '}
+                        {selectedSavedGeometry.kind === 'LineString'
+                          ? 'đường đo'
+                          : 'đa giác'}{' '}
+                        đã lưu
+                      </h4>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-geom-name" className="form-label">
+                          Tên đối tượng *
+                        </label>
+                        <input
+                          id="map-edit-geom-name"
+                          name="editSavedGeomName"
+                          type="text"
+                          required
+                          className="form-input"
+                          value={editGeomName}
+                          onChange={(e) => setEditGeomName(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-geom-desc" className="form-label">
+                          Mô tả
+                        </label>
+                        <input
+                          id="map-edit-geom-desc"
+                          name="editSavedGeomDesc"
+                          type="text"
+                          className="form-input"
+                          value={editGeomDesc}
+                          onChange={(e) => setEditGeomDesc(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor="map-edit-geom-mode" className="form-label">
+                          Phương pháp đo lưu kèm
+                        </label>
+                        <select
+                          id="map-edit-geom-mode"
+                          name="editSavedGeomMode"
+                          className="form-input"
+                          value={editGeomMode}
+                          onChange={(e) =>
+                            setEditGeomMode(
+                              e.target.value as SurveyGeometryMeasurementMode,
+                            )
+                          }
+                        >
+                          <option value="wgs84_geodesic">
+                            Ellipsoid WGS 84 (GeographicLib)
+                          </option>
+                          <option value="projected_planar">
+                            Lưới chiếu phẳng 2D (Phase 02)
+                          </option>
+                        </select>
+                      </div>
+                      {editGeomMode === 'projected_planar' ? (
+                        <div className="form-field">
+                          <label
+                            htmlFor="map-edit-geom-crs"
+                            className="form-label"
+                          >
+                            Hệ tọa độ phẳng đo
+                          </label>
+                          <select
+                            id="map-edit-geom-crs"
+                            name="editSavedGeomPlanarCrs"
+                            className="form-input"
+                            value={editGeomPlanarCrs}
+                            onChange={(e) =>
+                              setEditGeomPlanarCrs(
+                                e.target.value as RegisteredCrsCode,
+                              )
+                            }
+                          >
+                            {SUPPORTED_PLANAR_MEASUREMENT_CRS.map((code) => {
+                              const preset = getCrsPreset(code);
+                              return (
+                                <option key={code} value={code}>
+                                  {code} — {preset?.name ?? code}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                      ) : null}
+                      <div className="form-field">
+                        <label
+                          htmlFor="map-edit-geom-verts"
+                          className="form-label"
+                        >
+                          Danh sách đỉnh WGS 84 (mỗi dòng: φ, λ)
+                        </label>
+                        <textarea
+                          id="map-edit-geom-verts"
+                          name="editSavedGeomVertices"
+                          rows={4}
+                          className="form-input textarea-mono"
+                          value={editGeomVerticesText}
+                          onChange={(e) =>
+                            setEditGeomVerticesText(e.target.value)
+                          }
+                        />
+                        <p className="field-hint">
+                          Nếu đỉnh tạo đa giác tự cắt (bow-tie) hoặc thiếu đỉnh,
+                          hệ thống sẽ từ chối và giữ nguyên hình học cũ.
+                        </p>
+                      </div>
+                      {editGeomError ? (
+                        <p className="field-error" role="alert">
+                          {editGeomError}
+                        </p>
+                      ) : null}
+                      <div className="inline-actions">
+                        <button type="submit" className="btn btn--primary btn--sm">
+                          Lưu thay đổi
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setEditingSavedGeomId(null);
+                            setEditGeomError(null);
+                          }}
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </form>
                   ) : null}
 
                   {selection.kind === 'temp_geometry' ? (

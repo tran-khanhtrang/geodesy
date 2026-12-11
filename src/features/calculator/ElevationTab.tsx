@@ -130,6 +130,7 @@ export function ElevationTab() {
             </label>
             <select
               id="elev-ref"
+              name="elevationVerticalRef"
               className="select-input"
               value={verticalRef}
               onChange={(e) => {
@@ -152,6 +153,7 @@ export function ElevationTab() {
               </label>
               <input
                 id="elev-ha"
+                name="elevationHeightA"
                 type="text"
                 inputMode="decimal"
                 placeholder="Ví dụ: 12.350"
@@ -177,6 +179,7 @@ export function ElevationTab() {
               </label>
               <input
                 id="elev-hb"
+                name="elevationHeightB"
                 type="text"
                 inputMode="decimal"
                 placeholder="Ví dụ: 13.125"
@@ -199,6 +202,8 @@ export function ElevationTab() {
 
           <label className="checkbox-row">
             <input
+              id="elev-confirm-same-ref"
+              name="elevationConfirmSameRef"
               type="checkbox"
               checked={confirmedSameRef}
               onChange={(e) => {

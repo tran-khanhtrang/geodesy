@@ -98,3 +98,16 @@
   3. Implement native IndexedDB persistence (`IndexedDbSurveyStorage`) behind `SurveyStoragePort` with deterministic non-destructive schema migration (`v1`), atomic batch transactions resolving strictly on `tx.oncomplete`, and transparent `MemorySurveyStorage` fallback.
   4. Implement zero-dependency pure TypeScript RFC 4180 CSV (with spreadsheet formula-injection protection on text cells only), RFC 7946 GeoJSON (prototype-pollution safe, CCW polygon export), and a strict allowlisted KML 2.2 subset (never feeding untrusted XML into OpenLayers' KML loader, blocking `DOCTYPE`/`ENTITY`/`NetworkLink`/HTML/KMZ/remote resources).
 - **Consequences:** Bundle stays lightweight with OpenLayers code-split to the Map chunk; non-map routes incur zero GIS overhead; all exchange parsers run identically in Node Vitest suites and the browser with zero external network calls.
+
+---
+
+## ADR-011 — Phase 04A Audit Remediation, Preview Cache Policy & Honest Release Gate (`2026-12-11`)
+
+- **Context:** Phase 04A comprehensive audit (`PROMPT_04A`) identified 7 safely actionable defects (`GAP-001`..`GAP-007`: preview cache headers behind observed `v0.0.5`/`v0.0.4` tab mismatch, narrow desktop `#/map` canvas, missing deliberate Edit flow for saved geometries/points on Map and Points, misleading `8 / 8` dashboard label and stale Phase 00/01 copy, Helmert sample direction mismatch, independent parser inspection + missing form `name` attributes, and OpenLayers initial `0×0` mount warning) alongside 4 external/owner blockers (`GAP-008` real Windows 11 PC geolocation, `GAP-009` external multi-point `pyproj`/`cct` 3D ECEF, `GAP-010` optional QGIS/OSM, `GAP-011` official dept wording/release approval).
+- **Decision:**
+  1. Add `preview.headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }` to `vite.config.ts` and enforce zero stale version literals in `src/` via `tests/architecture.test.ts`.
+  2. Apply bounded full-width CSS (`.main-content--wide`), slimmer side panels (`272px / 1fr / 296px`), and an accessible Fullscreen API + CSS overlay expand toggle (`.map-stage--expanded`) exclusively on `#/map` without changing any scientific algorithms or adding UI frameworks.
+  3. Add pure `updateSurveyGeometryRecord` + `parseWgs84VertexLines` in `src/core/gis/geometryMeasurement.ts` and expose deliberate Edit/Cancel/Save workflows for saved geometries (both `PointsScreen` and `MapScreen`) and saved points (`MapScreen`), preserving existing geometries untouched on cancellation or invalid/bow-tie edits.
+  4. Defer initial OpenLayers `map.setTarget()` to `requestAnimationFrame` gated on non-zero viewport dimensions in `openLayersMapAdapter.ts` (cancelled on `dispose()`).
+  5. Enforce `PROMPT_04A` §11 Release Gate strictly: **retain version `0.0.5`** and record verdict **`PARTIAL / NOT READY`** rather than prematurely bumping to `v0.1.0 — Academic Preview` while `GAP-008` (physical PC geolocation) and `GAP-009` (multi-point external PROJ 3D ECEF) remain open.
+- **Consequences:** All safely actionable audit defects are closed cleanly with zero new dependencies and 95 passing automated tests, while release governance remains 100% honest and transparent.

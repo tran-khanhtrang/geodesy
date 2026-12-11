@@ -42,6 +42,7 @@ export interface MessageCatalog {
     readonly foundationActive: string;
     readonly phase01ImplementedAwaitingOwnerCheck: string;
     readonly phase02ValidatedActive: string;
+    readonly phase02HelmertLimited: string;
     readonly phase03ValidatedActive: string;
     readonly phase04Active: string;
     readonly plannedBadgePrefix: string;

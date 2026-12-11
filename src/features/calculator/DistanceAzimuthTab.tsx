@@ -268,6 +268,7 @@ export function DistanceAzimuthTab({
               </label>
               <select
                 id="dist-planar-frame"
+                name="distPlanarFrame"
                 className="select-input"
                 value={planarFrame}
                 onChange={(e) => {
@@ -334,6 +335,7 @@ export function DistanceAzimuthTab({
               </label>
               <input
                 id="dist-a1"
+                name="distA1"
                 type="text"
                 inputMode="decimal"
                 value={a1}
@@ -360,6 +362,7 @@ export function DistanceAzimuthTab({
               </label>
               <input
                 id="dist-a2"
+                name="distA2"
                 type="text"
                 inputMode="decimal"
                 value={a2}
@@ -386,6 +389,7 @@ export function DistanceAzimuthTab({
               </label>
               <input
                 id="dist-b1"
+                name="distB1"
                 type="text"
                 inputMode="decimal"
                 value={b1}
@@ -412,6 +416,7 @@ export function DistanceAzimuthTab({
               </label>
               <input
                 id="dist-b2"
+                name="distB2"
                 type="text"
                 inputMode="decimal"
                 value={b2}
