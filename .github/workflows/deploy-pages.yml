@@ -39,16 +39,16 @@ jobs:
       - name: Run Vitest regression suite
         run: npm test
 
-      - name: Build static production bundle
-        run: npm run build
+      - name: Build static production bundle (isolated github-pages target)
+        run: npm run build:web
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact (dist/)
+      - name: Upload Pages artifact (dist/web/)
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './dist/web'
 
   deploy:
     environment:

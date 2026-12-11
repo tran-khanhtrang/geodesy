@@ -111,3 +111,16 @@
   4. Defer initial OpenLayers `map.setTarget()` to `requestAnimationFrame` gated on non-zero viewport dimensions in `openLayersMapAdapter.ts` (cancelled on `dispose()`).
   5. Enforce `PROMPT_04A` §11 Release Gate strictly: **retain version `0.0.5`** and record verdict **`PARTIAL / NOT READY`** rather than prematurely bumping to `v0.1.0 — Academic Preview` while `GAP-008` (physical PC geolocation) and `GAP-009` (multi-point external PROJ 3D ECEF) remain open.
 - **Consequences:** All safely actionable audit defects are closed cleanly with zero new dependencies and 95 passing automated tests, while release governance remains 100% honest and transparent.
+
+---
+
+## ADR-012 — Multi-Platform Build & Distribution Isolation (`DISTRIBUTION 00`, `2026-12-11`)
+
+- **Context:** TLU Geodesy Lab must support independent distribution channels (local PC web, GitHub Pages under `/geodesy/`, future Capacitor Android APK/AAB, and future Capacitor iOS/TestFlight) from one shared TypeScript core and UI without letting one channel overwrite, corrupt, or block another channel's build or live release.
+- **Decision:**
+  1. Introduce a pure authoritative target registry (`src/app/buildTarget.ts`) defining `local-web` (`dist/local/`, base `/`, port `4173`), `github-pages` (`dist/web/`, base `/geodesy/`, port `4174`), `android-web` (`dist/android-web/`, base `./`, port `4175`), and deferred contract `ios-web` (`dist/ios-web/`, base `./`, port `4176`). Reject invalid targets and deferred build targets explicitly with zero silent fallbacks.
+  2. Select build targets cross-platform via Vite `--mode <target>` (Windows-native npm scripts: `build:local`, `build:web`, `build:android:web`, plus matching `preview:*` scripts; `build`/`preview` preserved as `local-web` aliases; `build:android` and `build:ios` reserved without fake exit-0 stubs).
+  3. Restrict `emptyOutDir: true` strictly to the validated `dist/<target>/` subdirectory, emit target-specific `<outDir>/build-info.json` with a non-self-referential `fileSha256` manifest, and inject concise truthful `BUILD_METADATA` into `AboutScreen.tsx` without absolute paths or secrets.
+  4. Separate CI/CD responsibilities: add least-privilege `ci-core.yml` (shared regression only) and `build-web.yml` (manual artifact-only build from explicit ref), while updating `deploy-pages.yml` compatibly to build `npm run build:web` and upload `./dist/web`.
+  5. Maintain an independent savepoint track (`SP-DIST-0001...`) and retain application SemVer `0.0.5` without waiving inherited scientific `PARTIAL` gates.
+- **Consequences:** All three web channels build and preview simultaneously in full isolation (verified by SHA-256 sibling snapshots and 3-port live Chrome smoke testing with `0` console errors/warnings/404s), zero new npm dependencies are added, and core mathematical code stays 100% unchanged.

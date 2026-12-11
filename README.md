@@ -19,7 +19,7 @@
 
 ## Academic Dedication — Lời tri ân học thuật
 
-> *“Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.”*
+> *“Chân thành cảm ơn cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.”*
 
 - **Lecturer:** PGS.TS. Bùi Thị Kiên Trinh
 - **Course:** Trắc địa (Geodesy)
@@ -72,19 +72,23 @@ npm --version
 # Clean reproducible install using the committed lockfile
 npm ci
 
-# Static type checking, linting, and automated unit tests (15 files / 95 tests)
+# Static type checking, linting, and automated unit tests (16 files / 99 tests)
 npm run typecheck
 npm run lint
 npm test
 
-# Production static web build (outputs dist/, lazy-splits MapScreen/OpenLayers)
-npm run build
+# Channel-isolated production builds (see docs/distribution/BUILD_GUIDE.md)
+npm run build:local         # local-web -> dist/local/ (alias: npm run build)
+npm run build:web           # github-pages (/geodesy/) -> dist/web/
+npm run build:android:web   # android-web (./, web bundle only) -> dist/android-web/
 
 # Local development server (localhost only, default http://localhost:5173/)
 npm run dev
 
-# Local production preview server (localhost only, default http://localhost:4173/)
-npm run preview
+# Local production preview servers (loopback only, distinct ports)
+npm run preview:local       # http://localhost:4173/ (alias: npm run preview)
+npm run preview:web         # http://localhost:4174/geodesy/
+npm run preview:android:web # http://localhost:4175/ (browser smoke only)
 ```
 
 > If Windows PowerShell execution policy restricts `npm`, substitute `npm.cmd` (e.g., `npm.cmd ci`, `npm.cmd run preview`) without altering system execution policy.
@@ -169,6 +173,10 @@ Original source code in this repository is intended under the **MIT License**. R
 - [docs/AUDIT_REQUIREMENTS_MATRIX.md](docs/AUDIT_REQUIREMENTS_MATRIX.md) — Phase 04A exhaustive requirements traceability matrix (75 rows)
 - [docs/AUDIT_GAP_REGISTER.md](docs/AUDIT_GAP_REGISTER.md) — Phase 04A defect register (`GAP-001`–`GAP-011`) & resolutions
 - [docs/AUDIT_REPORT_PHASE_04A.md](docs/AUDIT_REPORT_PHASE_04A.md) — Phase 04A comprehensive audit report, owner checklist & release gate decision
+- [docs/distribution/ARCHITECTURE.md](docs/distribution/ARCHITECTURE.md) — Multi-platform build & distribution isolation architecture (`DISTRIBUTION 00`)
+- [docs/distribution/BUILD_GUIDE.md](docs/distribution/BUILD_GUIDE.md) — Windows PC channel build & local preview guide (`local-web`, `github-pages`, `android-web`)
+- [docs/distribution/RELEASE_REGISTRY.md](docs/distribution/RELEASE_REGISTRY.md) — Per-channel release state, immutable-ref policy & rollback procedure
+- [docs/distribution/VALIDATION_REPORT.md](docs/distribution/VALIDATION_REPORT.md) — Multi-target isolation, SHA-256 & multi-port Chrome smoke verification report
 - [docs/CHAPTER_04_EVIDENCE.md](docs/CHAPTER_04_EVIDENCE.md) — Vietnamese reproducible examples, Chapter 4 report evidence guide & handover checklist
 - [docs/DECISIONS.md](docs/DECISIONS.md) — Architectural Decision Records (ADRs)
 - [CHANGELOG.md](CHANGELOG.md) — Version history

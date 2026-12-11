@@ -123,7 +123,7 @@ export const viCatalog: MessageCatalog = {
     backToSettings: 'Quay lại Cài đặt',
     dedicationHeading: 'Lời tri ân học thuật',
     dedicationText:
-      'Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
+      'Chân thành cảm ơn cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
     inspirationHeading: 'Nguồn cảm hứng học thuật',
     lecturerLabel: 'Giảng viên',
     lecturerValue: 'PGS.TS. Bùi Thị Kiên Trinh',

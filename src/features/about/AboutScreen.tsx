@@ -1,3 +1,4 @@
+import { BUILD_METADATA } from '../../app/buildMetadata.ts';
 import { APP_VERSION, APP_VERSION_DISPLAY } from '../../app/version.ts';
 import { BrandMark } from '../../shared/components/BrandMark.tsx';
 import type { MessageCatalog } from '../../shared/i18n/index.ts';
@@ -146,6 +147,65 @@ export function AboutScreen({
           </dl>
         </article>
       </div>
+
+      {/* Concise Truthful Build & Distribution Identity (DISTRIBUTION 00) */}
+      <article
+        className="panel"
+        aria-labelledby="about-build-identity-heading"
+      >
+        <div className="panel__head-row">
+          <h2 id="about-build-identity-heading" className="panel__title">
+            Thông tin bản dựng &amp; Kênh phân phối
+          </h2>
+          <span className="pill pill--outline">
+            {BUILD_METADATA.channelKey} · {BUILD_METADATA.channelReleaseId}
+          </span>
+        </div>
+        <dl className="kv-list">
+          <div className="kv-list__row">
+            <dt>Đích đóng gói (Target ID)</dt>
+            <dd>
+              <code>{BUILD_METADATA.targetId}</code> —{' '}
+              {BUILD_METADATA.targetLabelVi}
+            </dd>
+          </div>
+          <div className="kv-list__row">
+            <dt>Phiên bản lõi &amp; Git SHA</dt>
+            <dd>
+              <code>v{BUILD_METADATA.appVersion}</code> · commit{' '}
+              <code>{BUILD_METADATA.gitShaShort}</code>
+              {BUILD_METADATA.gitDirty
+                ? ' (working tree có thay đổi cục bộ — không phải bản phát hành bất biến)'
+                : ''}
+              {BUILD_METADATA.isDevServer
+                ? ' (máy chủ phát triển dev — không phải sản phẩm đóng gói)'
+                : ''}
+            </dd>
+          </div>
+          <div className="kv-list__row">
+            <dt>Đường dẫn gốc (Asset base) &amp; Đầu ra</dt>
+            <dd>
+              <code>{BUILD_METADATA.assetBase}</code> · thư mục cô lập{' '}
+              <code>{BUILD_METADATA.outputPath}/</code>
+            </dd>
+          </div>
+          <div className="kv-list__row">
+            <dt>Thời điểm dựng (UTC)</dt>
+            <dd>
+              <code>{BUILD_METADATA.buildTimestampUtc}</code>
+            </dd>
+          </div>
+          <div className="kv-list__row">
+            <dt>Trạng thái kiểm định khoa học (Core)</dt>
+            <dd>{BUILD_METADATA.scientificCoreStatus}</dd>
+          </div>
+        </dl>
+        <p className="field-hint">
+          Bản dựng thành công ở một kênh phân phối không thay thế kiểm định khoa
+          học hoặc nghiệm thu thiết bị thật. Dữ liệu cục bộ (IndexedDB) tách
+          biệt theo từng nguồn (origin), cổng truy cập và trình duyệt.
+        </p>
+      </article>
 
       {/* Explicit Non-Endorsement & Logo Notice */}
       <article

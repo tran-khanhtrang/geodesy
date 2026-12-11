@@ -48,7 +48,7 @@ describe('Vietnamese localization catalog and required identity copy', () => {
 
     // About page & academic dedication verification
     expect(vi.about.dedicationText).toBe(
-      'Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
+      'Chân thành cảm ơn cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.',
     );
     expect(vi.about.lecturerValue).toBe('PGS.TS. Bùi Thị Kiên Trinh');
     expect(vi.about.courseValue).toBe('Trắc địa (Geodesy)');

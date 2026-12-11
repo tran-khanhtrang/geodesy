@@ -11,8 +11,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
-    "preview": "vite preview",
+    "build": "npm run build:local",
+    "preview": "npm run preview:local",
+    "build:local": "npm run typecheck && vite build --mode local-web",
+    "preview:local": "vite preview --mode local-web",
+    "build:web": "npm run typecheck && vite build --mode github-pages",
+    "preview:web": "vite preview --mode github-pages",
+    "build:android:web": "npm run typecheck && vite build --mode android-web",
+    "preview:android:web": "vite preview --mode android-web",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run"

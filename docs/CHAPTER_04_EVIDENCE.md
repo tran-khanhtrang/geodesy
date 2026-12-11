@@ -4,7 +4,7 @@
 **Tác giả:** Trần Khánh Trang (Khanh-Trang Tran)  
 **Phiên bản mục tiêu:** `v0.0.5 — Web GIS & Survey Points` (Phase 00–04)  
 **Khởi tạo dự án:** 10/12/2026 · **Kiến trúc:** PC-first / Web-first / Android & iOS-ready  
-**Lời tri ân học thuật:** *“Kính tặng cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.”*  
+**Lời tri ân học thuật:** *“Chân thành cảm ơn cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ, với lòng biết ơn và sự trân trọng những kiến thức được truyền dạy.”*  
 **Lưu ý kiểm duyệt phát hành:**
 - Toàn bộ ví dụ trong tài liệu sử dụng **dữ liệu tổng hợp** (không chứa tọa độ thực của cá nhân).
 - **KHÔNG** tự ý phát hành công khai, tạo mã QR hay công bố bàn giao chính thức trước khi chủ dự án phê duyệt.

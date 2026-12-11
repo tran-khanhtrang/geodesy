@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.0.5] — 2026-12-10 (Phase 04 — Web GIS & Survey Points)
 
+### Distribution Foundation (`DISTRIBUTION 00` — 2026-12-11, Branch `feature/distribution-foundation`, `v0.0.5` Retained)
+
+- **Isolated Multi-Target Build Configuration:** Added pure target contract registry (`src/app/buildTarget.ts`) and compile-time build identity (`src/app/buildMetadata.ts`), refactoring `vite.config.ts` to build strictly isolated directories (`dist/local/` base `/`, `dist/web/` base `/geodesy/`, `dist/android-web/` base `./`; deferred `ios-web` contract rejected cleanly on build) with explicit invalid-target rejection, target-scoped `emptyOutDir`, and non-self-referential `<outDir>/build-info.json` SHA-256 manifests.
+- **Windows-Compatible Channel Scripts:** Added `build:local`, `preview:local` (`4173`), `build:web`, `preview:web` (`4174/geodesy/`), `build:android:web`, `preview:android:web` (`4175`), preserving `build`/`preview` compatibility aliases and reserving `build:android` / `build:ios` for future native tracks.
+- **Truthful Build Identity & Dedication Wording Update:** Added concise **Thông tin bản dựng & Kênh phân phối** panel to `AboutScreen.tsx` (zero secrets or local paths) and updated the Vietnamese academic thank-you wording per owner request (`“Chân thành cảm ơn cô Bùi Thị Kiên Trinh và Bộ môn Trắc địa – Bản đồ...”`) across UI, tests, `README.md`, and `docs/CHAPTER_04_EVIDENCE.md`.
+- **Separated CI/CD Workflows:** Added least-privilege `.github/workflows/ci-core.yml` (shared regression only) and `.github/workflows/build-web.yml` (manual artifact-only web build from explicit ref); updated `.github/workflows/deploy-pages.yml` compatibly to build `npm run build:web` and upload `./dist/web`.
+- **Tests & Documentation:** Added `tests/distributionTargets.test.ts` (**16 files / 99 tests PASS**), proved SHA-256 sibling isolation + 3-port live Chrome smoke verification (`0` console errors, `0` warnings, `0` 404s, `0` external requests), and added `docs/distribution/` (`ARCHITECTURE.md`, `BUILD_GUIDE.md`, `RELEASE_REGISTRY.md`, `VALIDATION_REPORT.md`) + `ADR-012`.
+
 ### Audit & Gap Closure (2026-12-11 — Phase 04A, `v0.0.5` Retained Pending Release Gate)
 
 - **Preview Cache Hardening (`GAP-001`):** Added `preview.headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }` in `vite.config.ts` to prevent stale `v0.0.4`/`v0.0.5` bundle mixing across open browser tabs on `localhost:4173`, plus static regression assertions in `tests/architecture.test.ts`.

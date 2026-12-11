@@ -1,0 +1,67 @@
+name: Web Channel Build — Artifact Only (No Deploy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Immutable Git commit SHA, tag, or branch to build (defaults to current ref)'
+        required: false
+        type: string
+        default: ''
+      channel_release_id:
+        description: 'Optional channel release identifier (defaults to UNRELEASED)'
+        required: false
+        type: string
+        default: 'UNRELEASED'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-github-pages-bundle:
+    name: Build & Verify github-pages Bundle (dist/web/)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout selected ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies cleanly from lockfile
+        run: npm ci
+
+      - name: Run shared regression checks
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build isolated github-pages target (dist/web/)
+        env:
+          TLU_CHANNEL_RELEASE_ID: ${{ inputs.channel_release_id || 'UNRELEASED' }}
+        run: npm run build:web
+
+      - name: Verify isolated output & build-info.json
+        run: |
+          test -f dist/web/index.html
+          test -f dist/web/.nojekyll
+          test -f dist/web/build-info.json
+          grep -q "/geodesy/assets/" dist/web/index.html
+
+      - name: Upload tested github-pages artifact (short-term CI retention, not permanent release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlu-geodesy-lab-github-pages-${{ github.run_number }}
+          path: dist/web/
+          retention-days: 14
+          include-hidden-files: true
