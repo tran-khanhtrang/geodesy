@@ -13,22 +13,28 @@ TLU Geodesy Lab begins as a lightweight PC browser application built with **Type
 ```text
 tlu-geodesy-lab/
 ├── public/                 # Local static assets only (favicon.svg)
+├── samples/                # Safe synthetic CSV / GeoJSON / KML practice files
 ├── src/
-│   ├── domain/             # Pure TS data models & port interfaces (NO React/DOM/browser)
-│   │   ├── models/         # CRS, coordinates, projection, Helmert, position, survey points
-│   │   └── ports/          # PositioningProvider contract
-│   ├── core/               # Pure TS scientific logic, constants, validation, Phase 00 stubs
-│   │   ├── geodesy/        # Contracts, WGS84 defining ellipsoid, non-fabricating stubs
-│   │   └── validation/     # Strict finite-number, bounds, unit, axis-order & provenance checks
+│   ├── domain/             # Pure TS data models & port interfaces (NO React/DOM/browser/ol)
+│   │   ├── models/         # CRS, coordinates, projection, Helmert, position, surveyPoint, surveyGeometry, mapHandoff
+│   │   └── ports/          # PositioningProvider & SurveyStoragePort contracts
+│   ├── core/               # Pure TS scientific logic, constants, validation (NO React/DOM/browser/ol)
+│   │   ├── geodesy/        # Isolated proj4Adapter, geodesicAdapter, CRS/op registries, DMS, Helmert, calculators
+│   │   ├── gis/            # Analytical Web Mercator boundary, pointFactory, mapSheetOverlay, geometryMeasurement, demoFixtures
+│   │   └── validation/     # Strict finite-number, bounds, decimal parsing, unit & provenance checks
+│   ├── data/
+│   │   └── exchange/       # Pure TS local RFC 4180 CSV, RFC 7946 GeoJSON & allowlisted KML 2.2 adapters
 │   ├── platform/
-│   │   └── web/            # Browser adapters (safe localStorage theme storage, Phase 00 stub provider)
-│   ├── app/                # App shell, hash route registry/hook, theme state resolution
-│   ├── features/           # Feature screens (home + 8 functional destinations)
+│   │   ├── map/            # Strictly isolated OpenLayers adapter (src/platform/map/openLayersMapAdapter.ts)
+│   │   ├── storage/        # Native IndexedDB adapter + transparent MemorySurveyStorage fallback
+│   │   └── web/            # Browser adapters (Geolocation, clipboard, file download, themeStorage)
+│   ├── app/                # App shell, hash route registry/hook, shared useSurveyStore, lazy MapScreen, theme
+│   ├── features/           # Feature screens (home + 8 active destinations + dedicated About page)
 │   ├── shared/             # Reusable UI primitives, original SVG motifs, centralized i18n catalog
 │   ├── styles/             # Local CSS design tokens (light/dark) and responsive layout rules
 │   └── main.tsx            # React mount entry point
-├── tests/                  # Vitest suites (architecture guardrails, validation, contracts, routes, theme, i18n)
-└── docs/                   # Architecture, requirements, geodesy notebook, roadmap, validation plan, ADRs
+├── tests/                  # Vitest suites (15 files: architecture, geodesy, GIS core, exchange, storage, UI contracts)
+└── docs/                   # User guide, architecture, requirements, geodesy notes, roadmap, validation, Chapter 4 evidence, ADRs
 ```
 
 ## 3. Dependency Rules
@@ -36,10 +42,13 @@ tlu-geodesy-lab/
 Strict one-way dependency rules govern the codebase and are verified automatically in `tests/architecture.test.ts`:
 
 1. **`src/domain/`** depends on nothing outside `src/domain/`. Pure TypeScript types and contracts only.
-2. **`src/core/`** may depend only on `src/domain/` and other `src/core/` modules. It must **never** import React, ReactDOM, browser globals (`window`, `document`, `navigator`, `localStorage`, `indexedDB`), `src/platform/`, `src/features/`, or Capacitor.
-3. **`src/platform/web/`** implements browser-specific adapters for domain/app ports (currently non-sensitive theme persistence and the Phase 00 `UnavailablePositioningProvider` stub).
-4. **`src/features/`** and **`src/app/`** render UI using `src/shared/`, `src/domain/`, `src/core/`, and platform adapters—never embedding core geodetic algorithms inside React components.
-5. **No remote runtime dependencies:** zero external font CDNs, map tile requests, analytics, telemetry, backend APIs, or location calls in Phase 00.
+2. **`src/core/`** may depend only on `src/domain/` and other `src/core/` modules. It must **never** import React, ReactDOM, OpenLayers (`ol`), browser globals (`window`, `document`, `navigator`, `localStorage`, `indexedDB`), `src/platform/`, `src/features/`, or Capacitor.
+3. **Strict third-party engine isolation:**
+   - `proj4@2.23.0` is imported **only** in `src/core/geodesy/proj4Adapter.ts`.
+   - `geographiclib-geodesic@2.2.0` is imported **only** in `src/core/geodesy/geodesicAdapter.ts`.
+   - `ol@10.11.0` (OpenLayers) is imported **only** in `src/platform/map/openLayersMapAdapter.ts`, and `MapScreen` is lazy-loaded via `React.lazy` so non-map screens do not pay the map bundle cost upfront.
+4. **Display vs. Calculation Separation:** `EPSG:3857` (Web Mercator) is strictly confined to the map rendering boundary (`src/core/gis/webMercator.ts` + `src/platform/map/openLayersMapAdapter.ts`). Persisted geometries stay in canonical WGS 84 `[lon, lat]` alongside original CRS/coordinates, and all distances/areas/sheet lookups execute via Phase 02/03 pure geodesy services.
+5. **No default remote runtime calls:** zero external fonts, analytics, backend APIs, or map tiles load on page startup. Online OpenStreetMap raster tiles are strictly opt-in after an explicit privacy notice.
 
 ## 4. Navigation and Static Hosting Compatibility
 

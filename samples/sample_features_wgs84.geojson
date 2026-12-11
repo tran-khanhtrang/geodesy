@@ -1,0 +1,82 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "sample_pt_a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.8542, 21.0285]
+      },
+      "properties": {
+        "schema_version": "tlu_geodesy_geojson_v1",
+        "source_id": "sample_pt_a",
+        "name": "Điểm mẫu A (Hà Nội — WGS 84)",
+        "category": "sample_point",
+        "description": "Điểm thực hành tổng hợp chuẩn WGS 84 (không phải vị trí người dùng).",
+        "tags": ["mẫu-học-tập", "wgs84", "F-48"],
+        "is_synthetic_example": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sample_pt_b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.9, 21.05]
+      },
+      "properties": {
+        "schema_version": "tlu_geodesy_geojson_v1",
+        "source_id": "sample_pt_b",
+        "name": "Điểm mẫu B (WGS 84)",
+        "category": "sample_point",
+        "description": "Điểm thực hành tổng hợp tạo tuyến mẫu A–B.",
+        "tags": ["mẫu-học-tập", "wgs84"],
+        "is_synthetic_example": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sample_line_ab",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.8542, 21.0285],
+          [105.9, 21.05]
+        ]
+      },
+      "properties": {
+        "schema_version": "tlu_geodesy_geojson_v1",
+        "source_id": "sample_line_ab",
+        "name": "Tuyến mẫu A–B (WGS 84)",
+        "description": "Đối chiếu PROJ 9.5.1: d = 5322.567939 m, phương vị ban đầu = 63.425498°.",
+        "tags": ["mẫu-học-tập", "tuyến-trắc-địa"],
+        "is_synthetic_example": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sample_polygon_wgs84",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [105, 21],
+            [105.01, 21],
+            [105.01, 21.01],
+            [105, 21.01],
+            [105, 21]
+          ]
+        ]
+      },
+      "properties": {
+        "schema_version": "tlu_geodesy_geojson_v1",
+        "source_id": "sample_polygon_wgs84",
+        "name": "Khu vực mẫu 0.01° × 0.01° (WGS 84)",
+        "description": "Đối chiếu PROJ 9.5.1: chu vi = 4293.681 m, diện tích = 1 151 091.712 m².",
+        "tags": ["mẫu-học-tập", "đa-giác-trắc-địa"],
+        "is_synthetic_example": true
+      }
+    }
+  ]
+}

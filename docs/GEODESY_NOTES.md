@@ -133,3 +133,24 @@
 - **Horizontal accuracy (`coords.accuracy`):** Represents the browser/OS-estimated horizontal radius in meters at a **95% confidence level** as specified by the W3C Geolocation API, not an independently verified surveying residual.
 - **Altitude (`coords.altitude` / `coords.altitudeAccuracy`):** When present, represents meters relative to the **WGS 84 reference ellipsoid** per W3C spec (not Vietnamese national orthometric/thủy chuẩn height or VN-2000 elevation). When omitted (`null`/`undefined`), it must remain `null` (*"Không có dữ liệu"*), while a genuine `0 m` reading is preserved as `0 m`.
 - **Options (`enableHighAccuracy: true`, `timeout: 15000`, `maximumAge: 0`):** `enableHighAccuracy` is only a hint, not a hardware guarantee; `timeout` does not necessarily include time spent waiting for the user to respond to the browser's permission prompt.
+
+
+---
+
+## 10. Web GIS Display Projection, Map Sheets & File Interchange Semantics (Phase 04) `[VERIFIED COMPUTATIONAL BOUNDARIES]`
+
+### 10.1 Spherical Web Mercator (`EPSG:3857`) Display Boundary vs. Surveying Calculations
+- **Formula (`R = 6\,378\,137\text{ m}`):**
+  $$x = R \cdot \lambda_{\text{rad}}, \qquad y = R \cdot \ln\!\left(\tan\!\left(\frac{\pi}{4} + \frac{\varphi_{\text{rad}}}{2}\right)\right)$$
+- **Display-Only Contract:** Web Mercator distorts scale by \(\sec(\varphi)\) (`~1.071×` length / `~1.148×` area at Hanoi `21° N`). Therefore, `EPSG:3857` is used **exclusively** for rendering on screen. Every distance, azimuth, perimeter, and area shown on `#/map` is computed on canonical WGS 84 geographic vertices via Phase 03 `geographiclib-geodesic` (default) or on explicitly converted Phase 02 projected coordinates (never `EPSG:3857`).
+- **Latitude Bounds & Longitude Policy:** Latitude is bounded strictly to \(|\varphi| \le 85.05112878^\circ\) (`WEB_MERCATOR_MAX_LAT_DEG`). Points beyond this limit retain their original coordinates unaltered and surface an explicit display limitation notice. Closed longitude endpoints `[-180°, +180°]` map cleanly to `±20 037 508.342789244 m`.
+- **Geodesic Uncertainty Ring:** Browser-reported horizontal accuracy (meters) is rendered by solving 64 geodesic direct points around the position using Phase 03 `solveWgs84GeodesicDirect`, avoiding the `sec(φ)` distortion of a naive `EPSG:3857` circle.
+
+### 10.2 VN-2000 1:1,000,000 Map-Sheet Map Overlay (`src/core/gis/mapSheetOverlay.ts`)
+- All 20 frames (`B–F × 47–50`) are defined natively on `EPSG:4756` (4° × 6°), densified along every edge at `0.25°`, and transformed explicitly via Phase 02 `EPSG:6960` into WGS 84 before display projection.
+- Clicking the map classifies sheets by inverting the clicked WGS 84 point to `EPSG:4756` via `EPSG:6960` and invoking Phase 03 `identifyMapSheet1M` — never by testing screen pixel boxes. Sheets outside `EPSG:4756`'s official Vietnam onshore area are styled with dashed borders and labeled as educational regional extensions.
+
+### 10.3 Local Interchange Semantics (`CSV`, `GeoJSON`, `KML`)
+- **CSV (RFC 4180):** Retains full-precision numeric coordinates and explicit `crs` codes (never guessing CRS from coordinate magnitude). Text cells beginning with `=`, `+`, `-`, `@`, or control whitespace are escaped with `'` on export against spreadsheet formula injection without modifying negative numeric coordinates.
+- **GeoJSON (RFC 7946):** Strictly 2D WGS 84 `[lon, lat]`, enforcing counterclockwise exterior polygon rings on export, rejecting legacy non-WGS84 `crs` declarations, `Multi*`, `GeometryCollection`, and polygon holes, and requiring confirmation before ignoring unverified Z coordinates.
+- **Restricted KML 2.2:** Pure allowlisted local XML parser blocking `DOCTYPE`/`ENTITY`, KMZ, `NetworkLink`, `GroundOverlay`, remote icons/styles, and HTML/script descriptions. Exports 2D `clampToGround` for visualization only without asserting a national vertical datum.

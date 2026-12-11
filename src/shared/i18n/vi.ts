@@ -15,7 +15,7 @@ export const viCatalog: MessageCatalog = {
     versionNumber: APP_VERSION,
     sloganEn: 'Learning Geodesy through Software Engineering.',
     sloganVi: 'Học Trắc địa thông qua kỹ nghệ phần mềm.',
-    phaseTag: 'Phase 03 — Máy tính trắc địa',
+    phaseTag: 'Phase 04 — Web GIS & Quản lý điểm đo',
     architectureTag: 'PC-first / Web-first / Mobile-ready',
   },
   nav: {
@@ -35,6 +35,7 @@ export const viCatalog: MessageCatalog = {
     phase01ImplementedAwaitingOwnerCheck: 'Phase 01 — Chờ đo thực tế PC',
     phase02ValidatedActive: 'Phase 02 — Đã kiểm chứng PROJ 9.5.1',
     phase03ValidatedActive: 'Phase 03 — Đã kiểm chứng PROJ 9.5.1',
+    phase04Active: 'Phase 04 — Web GIS cục bộ',
     plannedBadgePrefix: 'Kế hoạch',
     noFakeDataNotice:
       'Các phân hệ chưa triển khai không hiển thị số liệu đo giả lập và không thực thi thuật toán trắc địa chưa được kiểm chứng.',
@@ -250,20 +251,21 @@ export const viCatalog: MessageCatalog = {
     map: {
       title: 'Bản đồ',
       shortDescription:
-        'Không gian hiển thị vị trí hiện tại, điểm đo, tuyến đo, đa giác và nhập/xuất dữ liệu GIS.',
+        'Bản đồ Web GIS OpenLayers cục bộ: không nền mặc định, lưới mảnh VN-2000 1:1.000.000, chấm/vẽ đo trên WGS 84 hoặc lưới chiếu Phase 02 và bật OSM trực tuyến tùy chọn.',
       educationalPurpose:
-        'Trực quan hóa các điểm khống chế, đường chuyền, khu vực đo đạc và đối chiếu trực tiếp kết quả tính toán trắc địa trên nền bản đồ.',
-      plannedPhase: 'Phase 04 — Web GIS & Bản đồ',
+        'Trực quan hóa điểm đo, tuyến đo, đa giác và khung mảnh bản đồ 1:1.000.000 VN-2000, phân biệt rõ phép chiếu hiển thị EPSG:3857 với phép tính trắc địa.',
+      plannedPhase: 'Phase 04 — Đã triển khai (Web GIS cục bộ)',
       plannedCapabilities: [
-        'Hiển thị điểm vị trí hiện tại (khi được phép), danh sách điểm đo, đường gấp khúc và đa giác.',
-        'Hỗ trợ lớp nền trực tuyến và nghiên cứu khả năng bản đồ ngoại tuyến theo giấy phép phù hợp.',
-        'Nhập/xuất dữ liệu chuẩn GeoJSON và KML.',
+        'Chế độ mặc định Không nền (0 kết nối ngoài), lưới kinh vĩ tuyến WGS 84 và tùy chọn bật nền OpenStreetMap sau khi xác nhận quyền riêng tư.',
+        'Lớp mảnh bản đồ VN-2000 1:1.000.000 (đai B–F, cột 47–50) làm dày cạnh 0.25° và chuyển sang WGS 84 qua EPSG:6960.',
+        'Vẽ điểm, đường, đa giác và đo trực tiếp bằng lõi trắc địa Phase 03; nhận điểm từ Phase 01–03 và nhập nhanh GeoJSON/KML.',
       ],
       scientificNotes: [
-        'Phase 00 không tải thư viện bản đồ (OpenLayers), không tải tile trực tuyến và không hiển thị điểm đánh dấu giả lập.',
+        'EPSG:3857 chỉ dùng làm phép chiếu hiển thị bản đồ; tuyệt đối không dùng để đo khoảng cách hay diện tích trắc địa.',
+        'Không tự động truy vấn GPS hay tải tile mạng ngoài khi mở trang.',
       ],
       phase00ContractSummary:
-        'Đã chuẩn bị tuyến điều hướng độc lập và khung hiển thị chờ tích hợp tầng platform/web ở Phase 04.',
+        'Tách biệt tầng lõi toán học src/core/gis/ với tầng hiển thị OpenLayers cô lập tại src/platform/map/.',
     },
     calculator: {
       title: 'Tính toán trắc địa',
@@ -289,22 +291,21 @@ export const viCatalog: MessageCatalog = {
     points: {
       title: 'Quản lý điểm đo',
       shortDescription:
-        'Lưu trữ, phân loại và quản lý danh mục điểm đo kèm CRS ngang, kiểu độ cao, sai số và ghi chú thực địa.',
+        'Lưu trữ cục bộ (IndexedDB), tìm kiếm, lọc, chỉnh sửa điểm đo cùng đường/đa giác, đồng bộ với Bản đồ và nhập/xuất CSV, GeoJSON, KML an toàn.',
       educationalPurpose:
-        'Rèn luyện thói quen chuẩn hóa siêu dữ liệu điểm đo trắc địa (mã điểm, hệ tọa độ, hệ độ cao, dấu thời gian) trước khi lưu trữ hoặc xuất sang GIS.',
-      plannedPhase: 'Phase 04 — Web GIS & Lưu trữ cục bộ',
+        'Rèn luyện quản trị dữ liệu trắc địa có kiểm soát nguồn gốc (CRS gốc, phép biến đổi datum, loại độ cao, dấu thời gian) và trao đổi dữ liệu GIS an toàn.',
+      plannedPhase: 'Phase 04 — Đã triển khai (IndexedDB & Trao đổi tệp)',
       plannedCapabilities: [
-        'Quản lý mã điểm, tên điểm, tọa độ địa lý hoặc tọa độ phẳng kèm mã CRS ngang bắt buộc.',
-        'Ghi nhận cao độ, kiểu độ cao (ellipsoid / chính xác / mốc địa phương) và datum đứng khi xác định.',
-        'Lưu độ chính xác định vị, thời điểm đo và mô tả thực địa cục bộ trên trình duyệt (IndexedDB).',
-        'Xuất và nhập tệp CSV, KML, GeoJSON ở các giai đoạn sau.',
+        'Quản lý điểm đo kèm tọa độ gốc + CRS gốc riêng biệt với vị trí WGS 84 bản đồ, phân loại, thẻ và ghi chú.',
+        'Lưu riêng đường (LineString) và đa giác (Polygon) trong cơ sở dữ liệu IndexedDB có fallback bộ nhớ và giao dịch nguyên tử.',
+        'Nhập/xuất cục bộ CSV RFC 4180 (chống formula injection), GeoJSON RFC 7946 và tập con KML an toàn.',
       ],
       scientificNotes: [
-        'Không cho phép lưu điểm đo có mã CRS không khớp với tọa độ bên trong hoặc thiếu định danh hệ quy chiếu.',
-        'Chưa triển khai lưu trữ bền vững dữ liệu điểm đo trong Phase 00.',
+        'Chỉnh sửa tọa độ thủ công sẽ hủy thông số sai số/nguồn đo cũ để tránh lưu giữ thông tin không còn hợp lệ.',
+        'Dữ liệu IndexedDB gắn theo trình duyệt và cổng truy cập; không phải bản sao lưu lâu dài.',
       ],
       phase00ContractSummary:
-        'Đã định nghĩa mô hình SurveyPoint và hàm validateSurveyPoint kiểm tra đồng nhất mã CRS, tính hữu hạn của số liệu và dấu thời gian ISO-8601.',
+        'Đã chuẩn hóa SurveyPointRecord, SurveyGeometryRecord (schema v1), cổng SurveyStoragePort và bộ trao đổi cục bộ src/data/exchange/.',
     },
     settings: {
       title: 'Cài đặt',

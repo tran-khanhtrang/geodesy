@@ -17,18 +17,27 @@ import {
   parseDecimalDegreeInput,
   parseSignedDecimalMeterInput,
 } from '../../core/validation/decimalInput.ts';
+import {
+  generateStableRecordId,
+  resolveCanonicalWgs84,
+} from '../../core/gis/pointFactory.ts';
+import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
 import type { PositionSnapshot } from '../../domain/models/position.ts';
 import { copyTextToClipboard } from '../../platform/web/clipboard.ts';
 
 interface DirectPointTabProps {
   readonly handedOffPosition?: PositionSnapshot | null;
+  readonly onHandoffToMap?: (payload: MapHandoffPayload) => void;
 }
 
 const PROJECTED_CRS_OPTIONS = SUPPORTED_CRS_LIST.filter(
   (c) => c.kind === 'projected',
 );
 
-export function DirectPointTab({ handedOffPosition }: DirectPointTabProps) {
+export function DirectPointTab({
+  handedOffPosition,
+  onHandoffToMap,
+}: DirectPointTabProps) {
   const [mode, setMode] = useState<'planar' | 'geodesic'>('planar');
   const [planarFrame, setPlanarFrame] =
     useState<PlanarFrameCode>('LOCAL_CARTESIAN');
@@ -485,6 +494,85 @@ export function DirectPointTab({ handedOffPosition }: DirectPointTabProps) {
                 >
                   Sao chép kết quả
                 </button>
+                {onHandoffToMap &&
+                (geoResult ||
+                  (planarResult && planarResult.frameCode !== 'LOCAL_CARTESIAN')) ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => {
+                      if (geoResult) {
+                        onHandoffToMap({
+                          handoffId: generateStableRecordId('ho'),
+                          sourceModule: 'calculator_direct',
+                          label: `Điểm bài toán thuận (WGS 84, d=${geoResult.distanceMeters.toFixed(1)} m)`,
+                          provenance: 'calculator_direct',
+                          original: {
+                            kind: 'geographic',
+                            crsCode: 'EPSG:4326',
+                            latitudeDeg: geoResult.destination.latitudeDeg,
+                            longitudeDeg: geoResult.destination.longitudeDeg,
+                            unit: 'degree',
+                          },
+                          wgs84: {
+                            longitudeDeg: geoResult.destination.longitudeDeg,
+                            latitudeDeg: geoResult.destination.latitudeDeg,
+                            crsCode: 'EPSG:4326',
+                            operationCode: null,
+                            operationDirection: null,
+                            assumptionsVi: [],
+                            warningsVi: [],
+                          },
+                          heightMeters: null,
+                          heightType: 'unknown',
+                          verticalReference: null,
+                          horizontalAccuracyMeters: null,
+                          observedAtIso: null,
+                          isSyntheticExample: false,
+                          notesVi: [
+                            `Chuyển từ Bài toán thuận trên ellipsoid WGS 84 (d = ${geoResult.distanceMeters.toFixed(3)} m, α₁ = ${geoResult.initialAzimuthDeg.toFixed(6)}°).`,
+                          ],
+                        });
+                      } else if (
+                        planarResult &&
+                        planarResult.frameCode !== 'LOCAL_CARTESIAN'
+                      ) {
+                        const orig = {
+                          kind: 'projected' as const,
+                          crsCode: planarResult.frameCode,
+                          northingM: planarResult.destination.northingM,
+                          eastingM: planarResult.destination.eastingM,
+                          unit: 'meter' as const,
+                          surveyingXYConvention: 'vietnam_x_north_y_east' as const,
+                        };
+                        const canonical = resolveCanonicalWgs84(orig);
+                        if (!canonical.ok) {
+                          setCopyMsg(canonical.messageVi);
+                          return;
+                        }
+                        onHandoffToMap({
+                          handoffId: generateStableRecordId('ho'),
+                          sourceModule: 'calculator_direct',
+                          label: `Điểm bài toán thuận (${planarResult.frameCode})`,
+                          provenance: 'calculator_direct',
+                          original: orig,
+                          wgs84: canonical.value,
+                          heightMeters: null,
+                          heightType: 'unknown',
+                          verticalReference: null,
+                          horizontalAccuracyMeters: null,
+                          observedAtIso: null,
+                          isSyntheticExample: false,
+                          notesVi: [
+                            `Chuyển từ Bài toán thuận phẳng (${planarResult.frameCode}, d = ${planarResult.gridDistanceMeters.toFixed(3)} m).`,
+                          ],
+                        });
+                      }
+                    }}
+                  >
+                    Đưa lên bản đồ →
+                  </button>
+                ) : null}
               </>
             ) : null}
           </div>

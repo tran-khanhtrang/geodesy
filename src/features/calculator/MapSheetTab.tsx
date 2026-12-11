@@ -12,11 +12,17 @@ import {
   type MapSheetReverseLookupOutput,
 } from '../../core/geodesy/index.ts';
 import { parseDecimalDegreeInput } from '../../core/validation/decimalInput.ts';
+import {
+  generateStableRecordId,
+  resolveCanonicalWgs84,
+} from '../../core/gis/pointFactory.ts';
+import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
 import type { PositionSnapshot } from '../../domain/models/position.ts';
 import { copyTextToClipboard } from '../../platform/web/clipboard.ts';
 
 interface MapSheetTabProps {
   readonly handedOffPosition?: PositionSnapshot | null;
+  readonly onHandoffToMap?: (payload: MapHandoffPayload) => void;
 }
 
 const BANDS_NORTH_TO_SOUTH = [...SUPPORTED_BAND_LETTERS].reverse(); // F, E, D, C, B
@@ -190,7 +196,10 @@ function MapSheetSchematicSvg({
   );
 }
 
-export function MapSheetTab({ handedOffPosition }: MapSheetTabProps) {
+export function MapSheetTab({
+  handedOffPosition,
+  onHandoffToMap,
+}: MapSheetTabProps) {
   const [inputCrs, setInputCrs] = useState<MapSheetInputCrs>('EPSG:4756');
   const [latInput, setLatInput] = useState<string>('');
   const [lonInput, setLonInput] = useState<string>('');
@@ -447,13 +456,55 @@ export function MapSheetTab({ handedOffPosition }: MapSheetTabProps) {
               Xóa
             </button>
             {result && !isStale ? (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => void handleCopy()}
-              >
-                Sao chép kết quả
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => void handleCopy()}
+                >
+                  Sao chép kết quả
+                </button>
+                {onHandoffToMap ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => {
+                      const orig = {
+                        kind: 'geographic' as const,
+                        crsCode: result.inputCrsCode,
+                        latitudeDeg: result.inputLatitudeDeg,
+                        longitudeDeg: result.inputLongitudeDeg,
+                        unit: 'degree' as const,
+                      };
+                      const canonical = resolveCanonicalWgs84(orig);
+                      if (!canonical.ok) {
+                        setCopyMsg(canonical.messageVi);
+                        return;
+                      }
+                      onHandoffToMap({
+                        handoffId: generateStableRecordId('ho'),
+                        sourceModule: 'calculator_map_sheet',
+                        label: `Điểm mảnh ${result.combinedLabel} (${result.inputCrsCode})`,
+                        provenance: 'coordinate_transform',
+                        original: orig,
+                        wgs84: canonical.value,
+                        heightMeters: null,
+                        heightType: 'unknown',
+                        verticalReference: null,
+                        horizontalAccuracyMeters: null,
+                        observedAtIso: null,
+                        isSyntheticExample: false,
+                        notesVi: [
+                          `Mảnh 1:1.000.000 ${result.combinedLabel} (QCVN 75:2023/BTNMT Phụ lục F, khung VN-2000 ${result.bounds.minLatDeg}°–${result.bounds.maxLatDeg}° N, ${result.bounds.minLonDeg}°–${result.bounds.maxLonDeg}° E).`,
+                        ],
+                        highlightSheetCode: result.nationalId,
+                      });
+                    }}
+                  >
+                    Đưa lên bản đồ ({result.nationalId}) →
+                  </button>
+                ) : null}
+              </>
             ) : null}
           </div>
         </form>

@@ -54,3 +54,24 @@ Automated verification runs via Vitest (`npm test`, 10 files / 58 tests) using s
 - **Phase 01 DMS & positioning checks** (`tests/dms.test.ts`, `tests/positioning.test.ts`): DD↔DMS carry-over, strict parsing, browser provider error mappings, duplicate/stale/cancel safeguards, ECMA-402 timestamp formatting.
 - **Phase 02 coordinate & Helmert checks** (`tests/coordinateEngine.test.ts`, `tests/helmertKernel.test.ts`): All 10 PROJ 9.5.1 forward/inverse fixtures, round-trip, negative-control sign check, same-datum non-Helmert verification, axis order, applicability/zone warnings, extrapolation guard, ECEF algebra & exact matrix inverse.
 - **Non-fabrication, navigation, theme, and i18n checks** (`tests/contracts.test.ts`, `tests/routes.test.ts`, `tests/theme.test.ts`, `tests/i18n.test.ts`).
+
+
+---
+
+## 5. Phase 04 Web GIS, Storage & Interchange Verification Plan (`v0.0.5`)
+
+- **Analytical Web Mercator Display Adapter (`tests/gisCore.test.ts`):**
+  - Independent spherical formula `R = 6378137 m`, `x = R·λ(rad)`, `y = R·ln(tan(π/4 + φ(rad)/2))`.
+  - Endpoints `(0, 0) → (0, 0)` and `(±180, 0) → (±20037508.342789244, 0)`.
+  - Tolerance: `≤ 1e-6 m` forward against analytical inputs, `≤ 1e-9°` inverse roundtrip; explicit rejection beyond `±85.05112878°` without altering stored coordinates.
+- **Map Sheet Overlay & Geometry Measurements (`tests/gisCore.test.ts`):**
+  - 20 VN-2000 1:1M sheets (`B–F × 47–50`) densified at `0.25°` and transformed explicitly via Phase 02 `EPSG:6960`; WGS 84 click classification routed through inverse `EPSG:6960` + Phase 03 `identifyMapSheet1M`.
+  - Demo Line A–B and Demo Polygon verified against existing Phase 03 `pyproj 3.7.2 / PROJ 9.5.1` tolerances (`≤ 0.01 m`, `≤ 1e-6°`, `≤ 0.1 m²`); bow-tie self-intersection and `EPSG:3857` planar measurements explicitly rejected.
+- **Local Exchange Security & Roundtrip (`tests/exchangeAdapters.test.ts`):**
+  - CSV RFC 4180 (quotes, embedded newlines, Vietnamese UTF-8, BOM, explicit delimiter/decimal, formula-injection escaping on text cells only, duplicate ID policy).
+  - GeoJSON RFC 7946 (CCW exterior ring export, roundtrip, legacy CRS / holes / Multi* / null / prototype pollution / Z confirmation / 5 MB limit).
+  - Restricted KML 2.2 (roundtrip, XXE/DOCTYPE/ENTITY/KMZ/NetworkLink/remote icon/HTML-in-description/holes rejection, `clampToGround` altitude semantics).
+- **Storage Persistence & Migration (`tests/storageAdapter.test.ts` + Real Browser Chrome QA):**
+  - Unit/mock tests cover `MemorySurveyStorage`, deterministic non-destructive schema migration (`v0 → v1 → v2`), corrupted-record filtering, and blocked-upgrade error handling.
+  - Real-browser Chrome QA verifies genuine **IndexedDB persistence across `F5` reload on the same origin** (`http://localhost:4173/`), zero default external network requests, zero automatic GPS prompts, offline/local operation, Dark theme, and `360px` narrow viewport layout.
+  - Optional independent QGIS cross-application check is explicitly disclosed as `NOT RUN` unless performed on a workstation with QGIS installed.

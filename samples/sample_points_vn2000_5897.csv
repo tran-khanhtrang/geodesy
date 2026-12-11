@@ -1,0 +1,2 @@
+schema_version,source_id,name,crs,northing_m,easting_m,height_m,height_type,vertical_reference,category,tags,description
+tlu_geodesy_csv_v1,sample_vn5897,Điểm mẫu VN-2000 TM-3 (EPSG:5897),EPSG:5897,2326345.311692708,588591.944025231,,,,sample_point,mẫu-học-tập;vn-2000;EPSG:5897,Fixture độc lập pyproj 3.7.2 / PROJ 9.5.1 tương ứng Điểm A qua EPSG:6960 (X=Bắc Y=Đông)

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>TLU Geodesy Lab — Dữ liệu thực hành mẫu (Tổng hợp)</name>
+    <description>Tệp KML 2.2 an toàn 2D clampToGround phục vụ thực hành cục bộ.</description>
+    <Placemark>
+      <name>Điểm mẫu A (Hà Nội — WGS 84)</name>
+      <description>Tọa độ học thuật tổng hợp WGS 84 tại khu vực Hà Nội.</description>
+      <ExtendedData>
+        <Data name="source_id"><value>sample_kml_a</value></Data>
+        <Data name="category"><value>sample_point</value></Data>
+        <Data name="tags"><value>mẫu-học-tập;wgs84;F-48</value></Data>
+      </ExtendedData>
+      <Point>
+        <altitudeMode>clampToGround</altitudeMode>
+        <coordinates>105.8542,21.0285</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Điểm mẫu B (WGS 84)</name>
+      <description>Điểm cuối tuyến mẫu A–B (5322.568 m).</description>
+      <ExtendedData>
+        <Data name="source_id"><value>sample_kml_b</value></Data>
+        <Data name="category"><value>sample_point</value></Data>
+        <Data name="tags"><value>mẫu-học-tập;wgs84</value></Data>
+      </ExtendedData>
+      <Point>
+        <altitudeMode>clampToGround</altitudeMode>
+        <coordinates>105.9,21.05</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Tuyến mẫu A–B (WGS 84)</name>
+      <description>Tuyến trắc địa chuẩn đối chiếu PROJ 9.5.1.</description>
+      <ExtendedData>
+        <Data name="source_id"><value>sample_kml_line_ab</value></Data>
+      </ExtendedData>
+      <LineString>
+        <altitudeMode>clampToGround</altitudeMode>
+        <coordinates>105.8542,21.0285 105.9,21.05</coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Khu vực mẫu 0.01° × 0.01° (WGS 84)</name>
+      <description>Đa giác trắc địa chuẩn đối chiếu PROJ 9.5.1.</description>
+      <ExtendedData>
+        <Data name="source_id"><value>sample_kml_poly</value></Data>
+      </ExtendedData>
+      <Polygon>
+        <altitudeMode>clampToGround</altitudeMode>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>105,21 105.01,21 105.01,21.01 105,21.01 105,21</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>

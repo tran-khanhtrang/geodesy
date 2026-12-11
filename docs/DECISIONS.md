@@ -86,3 +86,15 @@
   - Limit 1:1,000,000 map-sheet classification explicitly to QCVN 75 Appendix F's regional extent (`4° N <= φ < 24° N`, `96° E <= λ < 120° E`, bands `B–F`, columns `47–50`) with a documented lower-inclusive/upper-exclusive software policy, no pre-rounding, and mandatory Phase 02 `EPSG:6960` conversion for WGS 84 inputs.
   - Stabilize planar Shoelace area via origin shifting and Kahan compensated summation, reject self-intersecting/collinear/duplicate rings, cap local WGS 84 geodesic polygons to `|φ| <= 60°` and `2° × 2°` span without antimeridian crossing, and require explicit shared-vertical-reference confirmation for elevation differences.
 - **Consequences:** All 6 PROJ 9.5.1 geodesic fixtures match to machine precision (`0` to `9.1 × 10⁻¹³ m` / `5.7 × 10⁻¹⁴°`); zero unvalidated edge cases silently produce misleading survey results.
+
+
+## ADR-010: Isolated OpenLayers (`ol`), Native IndexedDB, and Zero-Dependency Safe Local Exchange Adapters (Phase 04)
+
+- **Status:** Accepted (`v0.0.5`)
+- **Context:** Phase 04 activates **5. Bản đồ** and **7. Quản lý điểm đo** while preserving pure TypeScript mathematical isolation, zero default external network traffic, browser persistence across reloads, and strict safety against untrusted CSV/GeoJSON/KML inputs.
+- **Decision:**
+  1. Install only `ol@10.11.0` (BSD-2-Clause), isolate it strictly inside `src/platform/map/openLayersMapAdapter.ts`, and lazy-load `MapScreen` via `React.lazy`. Default to local vector canvas (`osmBasemap = false`, `source = null`) with explicit user privacy consent before mounting official OSM raster tiles.
+  2. Perform explicit `EPSG:4326 ↔ EPSG:3857` display boundary conversion via analytical `src/core/gis/webMercator.ts` (`R = 6378137 m`, `±85.05112878°`), never calculating distances/areas in `EPSG:3857` and never invoking hidden OpenLayers/Proj4js datum transforms.
+  3. Implement native IndexedDB persistence (`IndexedDbSurveyStorage`) behind `SurveyStoragePort` with deterministic non-destructive schema migration (`v1`), atomic batch transactions resolving strictly on `tx.oncomplete`, and transparent `MemorySurveyStorage` fallback.
+  4. Implement zero-dependency pure TypeScript RFC 4180 CSV (with spreadsheet formula-injection protection on text cells only), RFC 7946 GeoJSON (prototype-pollution safe, CCW polygon export), and a strict allowlisted KML 2.2 subset (never feeding untrusted XML into OpenLayers' KML loader, blocking `DOCTYPE`/`ENTITY`/`NetworkLink`/HTML/KMZ/remote resources).
+- **Consequences:** Bundle stays lightweight with OpenLayers code-split to the Map chunk; non-map routes incur zero GIS overhead; all exchange parsers run identically in Node Vitest suites and the browser with zero external network calls.

@@ -8,6 +8,8 @@ import {
   formatDmsAngle,
 } from '../../core/geodesy/dms.ts';
 import { parseDecimalDegreeInput } from '../../core/validation/decimalInput.ts';
+import { generateStableRecordId } from '../../core/gis/pointFactory.ts';
+import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
 import type {
   PositionErrorCode,
   PositionSnapshot,
@@ -35,6 +37,7 @@ interface PositioningScreenProps {
   readonly onBackHome: () => void;
   readonly provider?: PositioningProvider;
   readonly onHandoffToCoordinate?: (snapshot: PositionSnapshot) => void;
+  readonly onHandoffToMap?: (payload: MapHandoffPayload) => void;
 }
 
 interface ManualConversionResult {
@@ -144,6 +147,7 @@ export function PositioningScreen({
   onBackHome,
   provider,
   onHandoffToCoordinate,
+  onHandoffToMap,
 }: PositioningScreenProps) {
   const effectiveProvider = useMemo(
     () => provider ?? new BrowserPositioningProvider(),
@@ -436,6 +440,48 @@ export function PositioningScreen({
               onClick={() => onHandoffToCoordinate(snapshot)}
             >
               Chuyển sang Chuyển đổi tọa độ →
+            </button>
+          ) : null}
+
+          {snapshot && !isLoading && !geoState.isSnapshotStale && onHandoffToMap ? (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() =>
+                onHandoffToMap({
+                  handoffId: generateStableRecordId('ho'),
+                  sourceModule: 'positioning',
+                  label: 'Vị trí trình duyệt (từ Định vị)',
+                  provenance: 'browser_geolocation',
+                  original: {
+                    kind: 'geographic',
+                    crsCode: 'EPSG:4326',
+                    latitudeDeg: snapshot.latitudeDeg,
+                    longitudeDeg: snapshot.longitudeDeg,
+                    unit: 'degree',
+                  },
+                  wgs84: {
+                    longitudeDeg: snapshot.longitudeDeg,
+                    latitudeDeg: snapshot.latitudeDeg,
+                    crsCode: 'EPSG:4326',
+                    operationCode: null,
+                    operationDirection: null,
+                    assumptionsVi: [],
+                    warningsVi: [],
+                  },
+                  heightMeters: snapshot.altitudeMeters,
+                  heightType: snapshot.heightType,
+                  verticalReference: snapshot.verticalDatum,
+                  horizontalAccuracyMeters: snapshot.horizontalAccuracyMeters,
+                  observedAtIso: snapshot.timestampIso,
+                  isSyntheticExample: false,
+                  notesVi: [
+                    'Chuyển tạm thời từ màn hình Định vị (chưa tự lưu). Nguồn: trình duyệt/hệ điều hành, không phải GNSS chuyên dụng.',
+                  ],
+                })
+              }
+            >
+              Đưa lên bản đồ →
             </button>
           ) : null}
         </div>
@@ -774,6 +820,47 @@ export function PositioningScreen({
               <span className="pill pill--outline">
                 Nhập thủ công — không phải kết quả định vị
               </span>
+              {onHandoffToMap ? (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    onHandoffToMap({
+                      handoffId: generateStableRecordId('ho'),
+                      sourceModule: 'positioning',
+                      label: `Tọa độ thủ công (${manualResult.latitudeDeg.toFixed(4)}°, ${manualResult.longitudeDeg.toFixed(4)}°)`,
+                      provenance: 'manual_input',
+                      original: {
+                        kind: 'geographic',
+                        crsCode: 'EPSG:4326',
+                        latitudeDeg: manualResult.latitudeDeg,
+                        longitudeDeg: manualResult.longitudeDeg,
+                        unit: 'degree',
+                      },
+                      wgs84: {
+                        longitudeDeg: manualResult.longitudeDeg,
+                        latitudeDeg: manualResult.latitudeDeg,
+                        crsCode: 'EPSG:4326',
+                        operationCode: null,
+                        operationDirection: null,
+                        assumptionsVi: [],
+                        warningsVi: [],
+                      },
+                      heightMeters: null,
+                      heightType: 'unknown',
+                      verticalReference: null,
+                      horizontalAccuracyMeters: null,
+                      observedAtIso: null,
+                      isSyntheticExample: false,
+                      notesVi: [
+                        'Chuyển từ mục Nhập tọa độ thủ công (Phase 01) — không phải đo định vị thiết bị.',
+                      ],
+                    })
+                  }
+                >
+                  Đưa lên bản đồ →
+                </button>
+              ) : null}
             </div>
             <dl className="kv-list">
               <div className="kv-list__row">

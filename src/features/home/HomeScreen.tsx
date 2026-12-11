@@ -60,6 +60,7 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
               route.id === 'projection' ||
               route.id === 'helmert';
             const isPhase03Module = route.id === 'calculator';
+            const isPhase04Module = route.id === 'map' || route.id === 'points';
 
             const badgeText = isSettings
               ? messages.status.foundationActive
@@ -69,10 +70,16 @@ export function HomeScreen({ messages, onNavigate }: HomeScreenProps) {
                   ? messages.status.phase02ValidatedActive
                   : isPhase03Module
                     ? messages.status.phase03ValidatedActive
-                    : feature.plannedPhase.split('—')[0]?.trim();
+                    : isPhase04Module
+                      ? messages.status.phase04Active
+                      : feature.plannedPhase.split('—')[0]?.trim();
 
             const badgeClass =
-              isSettings || isPositioning || isPhase02Module || isPhase03Module
+              isSettings ||
+              isPositioning ||
+              isPhase02Module ||
+              isPhase03Module ||
+              isPhase04Module
                 ? 'module-card__badge module-card__badge--active'
                 : 'module-card__badge';
 

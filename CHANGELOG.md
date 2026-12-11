@@ -4,6 +4,24 @@ All notable changes to **TLU Geodesy Lab** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.5] — 2026-12-10 (Phase 04 — Web GIS & Survey Points)
+
+### Added
+
+- Installed pinned `ol@10.11.0` (OpenLayers, BSD-2-Clause license), strictly isolated inside `src/platform/map/openLayersMapAdapter.ts` and lazy-loaded via `React.lazy` on `#/map`.
+- Extended versioned domain models (`SURVEY_DATA_SCHEMA_VERSION = 1`) in `src/domain/models/surveyPoint.ts`, `surveyGeometry.ts`, `mapHandoff.ts`, and `src/domain/ports/storage.ts`, preserving Phase 00 `SurveyPoint` validation compatibility while separating point records (`SurveyPointRecord`) from line/polygon records (`SurveyGeometryRecord`).
+- Implemented pure GIS core (`src/core/gis/` — zero React/DOM/OpenLayers):
+  - `webMercator.ts`: analytical spherical Web Mercator (`R = 6378137 m`, `±85.05112878°` display bounds) and geodesic uncertainty ring builder using Phase 03 `solveWgs84GeodesicDirect`.
+  - `pointFactory.ts`: authoritative point creation/editing via Phase 02 `transformCoordinates`, preserving original CRS/coordinates and explicitly invalidating stale accuracy/provenance when coordinates are manually edited.
+  - `mapSheetOverlay.ts`: 20 VN-2000 1:1,000,000 sheet frames (`B–F × 47–50`) with `0.25°` edge densification transformed explicitly through `EPSG:6960`, plus WGS 84 map-click classification via inverse `EPSG:6960` + Phase 03 `identifyMapSheet1M`.
+  - `geometryMeasurement.ts`: WGS 84 geodesic (default) and optional same-CRS Phase 02 projected planar measurements (rejecting `EPSG:3857` and bow-tie self-intersections), plus display-only geodesic path densification.
+  - `demoFixtures.ts`: reproducible Section 8 synthetic educational dataset (Points A & B, Line A–B, 0.01°×0.01° Polygon, full-precision PROJ 9.5.1 `EPSG:5897` point, and `EPSG:4756` F-48 sample).
+- Implemented native IndexedDB storage adapter (`src/platform/storage/indexedDbStore.ts`) with deterministic non-destructive schema migration, atomic batch transactions, corrupted-record filtering, and transparent `MemorySurveyStorage` fallback, wired via shared hook `src/app/useSurveyStore.ts`.
+- Implemented zero-dependency local data exchange adapters (`src/data/exchange/`): RFC 4180 CSV (spreadsheet formula-injection protection on text cells without corrupting negative numbers, downloadable WGS 84 & VN-2000 templates), RFC 7946 GeoJSON (CCW exterior ring winding, prototype-pollution guards, legacy CRS / holes / Multi* rejection), and strict allowlisted KML 2.2 (blocking XXE/DOCTYPE/NetworkLink/HTML/KMZ/remote icons, 2D `clampToGround` export).
+- Activated **5. Bản đồ** (`#/map`, local-only default canvas with 0 external requests, opt-in OpenStreetMap with privacy disclosure & copyright attribution, 7 toggleable layers, exclusive Pan/Select/Point/Line/Polygon drawing with `Esc` cancel & undo, synthetic demo preview) and **7. Quản lý điểm đo** (`#/points`, search/filter/sort, CRUD, locate on map, separate point & geometry tabs, local import preview & export).
+- Added explicit in-memory **Đưa lên bản đồ** handoffs from Phase 01 (`PositioningScreen`), Phase 02 (`CoordinateScreen`), and Phase 03 (`MapSheetTab`, `DirectPointTab`).
+- Added safe synthetic sample files in `samples/`, Vietnamese `docs/USER_GUIDE.md`, and unit tests (`tests/gisCore.test.ts`, `tests/exchangeAdapters.test.ts`, `tests/storageAdapter.test.ts`, updated `tests/architecture.test.ts`).
+
 ## [0.0.4] — 2026-12-10 (Phase 03 — Surveying Calculator)
 
 ### Added

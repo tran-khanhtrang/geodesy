@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import type { MapHandoffPayload } from '../domain/models/mapHandoff.ts';
 import type { PositionSnapshot } from '../domain/models/position.ts';
 import { ROUTES, toHashHref, type RouteId } from './routes.ts';
 import {
@@ -7,6 +8,7 @@ import {
   type ThemePreference,
 } from './theme.ts';
 import { useHashRoute } from './useHashRoute.ts';
+import { useSurveyStore } from './useSurveyStore.ts';
 import {
   loadThemePreference,
   saveThemePreference,
@@ -19,11 +21,12 @@ import { PositioningScreen } from '../features/positioning/PositioningScreen.tsx
 import { CoordinateScreen } from '../features/coordinate/CoordinateScreen.tsx';
 import { ProjectionScreen } from '../features/projection/ProjectionScreen.tsx';
 import { HelmertScreen } from '../features/helmert/HelmertScreen.tsx';
-import { MapScreen } from '../features/map/MapScreen.tsx';
 import { CalculatorScreen } from '../features/calculator/CalculatorScreen.tsx';
 import { PointsScreen } from '../features/points/PointsScreen.tsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.tsx';
 import { AboutScreen } from '../features/about/AboutScreen.tsx';
+
+const LazyMapScreen = lazy(() => import('../features/map/MapScreen.tsx'));
 
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) {
@@ -43,9 +46,12 @@ export function App() {
     getSystemPrefersDark,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  // Strictly in-memory handoff from Phase 01 Positioning to Phase 02 Coordinate conversion (never persisted).
+  // Strictly in-memory handoffs (never auto-persisted).
   const [handedOffPosition, setHandedOffPosition] =
     useState<PositionSnapshot | null>(null);
+  const [handedOffToMap, setHandedOffToMap] =
+    useState<MapHandoffPayload | null>(null);
+  const surveyStore = useSurveyStore();
 
   const resolvedTheme: ResolvedTheme = resolveTheme(
     themePreference,
@@ -111,6 +117,11 @@ export function App() {
     handleThemeChange(next);
   };
 
+  const handleHandoffToMap = (payload: MapHandoffPayload) => {
+    setHandedOffToMap(payload);
+    handleNavigate('map');
+  };
+
   const renderScreen = () => {
     switch (routeId) {
       case 'home':
@@ -124,6 +135,7 @@ export function App() {
               setHandedOffPosition(snapshot);
               handleNavigate('coordinate');
             }}
+            onHandoffToMap={handleHandoffToMap}
           />
         );
       case 'coordinate':
@@ -133,6 +145,7 @@ export function App() {
             onBackHome={goBackOrHome}
             handedOffPosition={handedOffPosition}
             onClearHandedOffPosition={() => setHandedOffPosition(null)}
+            onHandoffToMap={handleHandoffToMap}
           />
         );
       case 'projection':
@@ -142,17 +155,42 @@ export function App() {
       case 'helmert':
         return <HelmertScreen messages={messages} onBackHome={goBackOrHome} />;
       case 'map':
-        return <MapScreen messages={messages} onBackHome={goBackOrHome} />;
+        return (
+          <Suspense
+            fallback={
+              <div className="panel" role="status">
+                Đang tải phân hệ Bản đồ OpenLayers cục bộ...
+              </div>
+            }
+          >
+            <LazyMapScreen
+              messages={messages}
+              onBackHome={goBackOrHome}
+              store={surveyStore}
+              handedOffToMap={handedOffToMap}
+              onClearMapHandoff={() => setHandedOffToMap(null)}
+              onNavigateToPoints={() => handleNavigate('points')}
+            />
+          </Suspense>
+        );
       case 'calculator':
         return (
           <CalculatorScreen
             messages={messages}
             onBackHome={goBackOrHome}
             handedOffPosition={handedOffPosition}
+            onHandoffToMap={handleHandoffToMap}
           />
         );
       case 'points':
-        return <PointsScreen messages={messages} onBackHome={goBackOrHome} />;
+        return (
+          <PointsScreen
+            messages={messages}
+            onBackHome={goBackOrHome}
+            store={surveyStore}
+            onLocateOnMap={handleHandoffToMap}
+          />
+        );
       case 'settings':
         return (
           <SettingsScreen

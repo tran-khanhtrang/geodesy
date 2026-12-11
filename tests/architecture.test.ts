@@ -18,18 +18,18 @@ function collectTypeScriptFiles(dir: string): string[] {
   return files;
 }
 
-describe('Architectural dependency boundaries (Phase 00–02)', () => {
+describe('Architectural dependency boundaries (Phase 00–04)', () => {
   const pureLayers = [
     join(PROJECT_ROOT, 'src', 'core'),
     join(PROJECT_ROOT, 'src', 'domain'),
   ];
 
-  it('keeps src/core and src/domain free of React, DOM, browser APIs, and platform/UI imports', () => {
+  it('keeps src/core and src/domain free of React, DOM, browser APIs, OpenLayers, and platform/UI imports', () => {
     const forbiddenImportPatterns = [
       /from\s+['"]react(?:-dom)?['"]/,
       /from\s+['"][^'"]*\/(?:platform|features|app|shared)\//,
       /from\s+['"]@capacitor\//,
-      /from\s+['"](?:ol|@turf\/)/,
+      /from\s+['"](?:ol(?:\/.*)?|@turf\/)/,
     ];
     const forbiddenGlobalPatterns = [
       /\bwindow\b/,
@@ -61,32 +61,42 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
     }
   });
 
-  it('isolates proj4 strictly inside proj4Adapter.ts and geographiclib-geodesic inside geodesicAdapter.ts', () => {
+  it('isolates proj4 in proj4Adapter.ts, geographiclib-geodesic in geodesicAdapter.ts, and OpenLayers in src/platform/map/', () => {
     const srcFiles = collectTypeScriptFiles(join(PROJECT_ROOT, 'src'));
+
     const proj4Importers = srcFiles
-      .filter((filePath) => {
-        const content = readFileSync(filePath, 'utf8');
-        return /from\s+['"]proj4['"]/.test(content);
-      })
+      .filter((filePath) =>
+        /from\s+['"]proj4['"]/.test(readFileSync(filePath, 'utf8')),
+      )
       .map((filePath) =>
         relative(PROJECT_ROOT, filePath).replaceAll('\\', '/'),
       );
-
     expect(proj4Importers).toEqual(['src/core/geodesy/proj4Adapter.ts']);
 
     const geodImporters = srcFiles
-      .filter((filePath) => {
-        const content = readFileSync(filePath, 'utf8');
-        return /from\s+['"]geographiclib-geodesic['"]/.test(content);
-      })
+      .filter((filePath) =>
+        /from\s+['"]geographiclib-geodesic['"]/.test(
+          readFileSync(filePath, 'utf8'),
+        ),
+      )
       .map((filePath) =>
         relative(PROJECT_ROOT, filePath).replaceAll('\\', '/'),
       );
-
     expect(geodImporters).toEqual(['src/core/geodesy/geodesicAdapter.ts']);
+
+    const olImporters = srcFiles
+      .filter((filePath) =>
+        /(?:from|import)\s+['"]ol(?:\/[^'"]*)?['"]/.test(
+          readFileSync(filePath, 'utf8'),
+        ),
+      )
+      .map((filePath) =>
+        relative(PROJECT_ROOT, filePath).replaceAll('\\', '/'),
+      );
+    expect(olImporters).toEqual(['src/platform/map/openLayersMapAdapter.ts']);
   });
 
-  it('does not include Phase 04+ reserved GIS/PWA/mobile toolchains', () => {
+  it('includes Phase 02–04 libraries only and excludes PWA/mobile/Turf toolchains', () => {
     expect(existsSync(join(PROJECT_ROOT, 'android'))).toBe(false);
 
     const pkg = JSON.parse(
@@ -102,11 +112,11 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
     };
 
     const forbiddenPackages = [
-      'ol',
       '@turf/turf',
       '@capacitor/core',
       '@capacitor/cli',
       '@capacitor/android',
+      'vite-plugin-pwa',
     ];
 
     for (const pkgName of forbiddenPackages) {
@@ -114,5 +124,6 @@ describe('Architectural dependency boundaries (Phase 00–02)', () => {
     }
     expect(allDeps.proj4).toBeDefined();
     expect(allDeps['geographiclib-geodesic']).toBeDefined();
+    expect(allDeps.ol).toBeDefined();
   });
 });

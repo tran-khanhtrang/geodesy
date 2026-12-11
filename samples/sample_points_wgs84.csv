@@ -1,0 +1,3 @@
+schema_version,source_id,name,crs,latitude_deg,longitude_deg,height_m,height_type,vertical_reference,category,tags,description
+tlu_geodesy_csv_v1,sample_a_wgs84,Điểm mẫu A (Hà Nội — WGS 84),EPSG:4326,21.0285,105.8542,,,,sample_point,mẫu-học-tập;wgs84;F-48,Tọa độ học thuật tổng hợp WGS 84 (không phải mốc đo thực địa)
+tlu_geodesy_csv_v1,sample_b_wgs84,Điểm mẫu B (WGS 84),EPSG:4326,21.05,105.9,,,,sample_point,mẫu-học-tập;wgs84,Điểm cuối tuyến mẫu A–B đối chiếu PROJ 9.5.1 (5322.568 m)

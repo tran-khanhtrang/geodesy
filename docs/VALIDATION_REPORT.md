@@ -1,9 +1,9 @@
-# Validation Report — TLU Geodesy Lab (`v0.0.4`)
+# Validation Report — TLU Geodesy Lab (`v0.0.5`)
 
 **Date:** 2026-12-10  
-**Target Version:** `0.0.4` (`Surveying Calculator` — cumulative Phase 02 + Phase 03 computational verification)  
-**Engines Under Test:** Isolated `proj4@2.23.0` (`src/core/geodesy/proj4Adapter.ts`), pure TypeScript small-angle ECEF Helmert kernel (`src/core/geodesy/helmertKernel.ts`), isolated `geographiclib-geodesic@2.2.0` (`src/core/geodesy/geodesicAdapter.ts`), and pure TypeScript QCVN 75 / planar / elevation modules (`mapSheets.ts`, `planarSurvey.ts`, `polygonSurvey.ts`, `elevationDifference.ts`)  
-**Independent Reference Engine:** Python `pyproj 3.7.2` / `PROJ 9.5.1` (`Transformer` + `Geod(ellps='WGS84')`)  
+**Target Version:** `0.0.5` (`Web GIS & Survey Points` — cumulative Phase 02 + Phase 03 + Phase 04 computational & browser verification)  
+**Engines Under Test:** Isolated `proj4@2.23.0` (`proj4Adapter.ts`), pure TypeScript small-angle ECEF Helmert kernel (`helmertKernel.ts`), isolated `geographiclib-geodesic@2.2.0` (`geodesicAdapter.ts`), pure TypeScript QCVN 75 / planar / elevation / GIS core (`src/core/geodesy/`, `src/core/gis/`), pure local exchange adapters (`src/data/exchange/`), native IndexedDB storage (`src/platform/storage/`), and isolated OpenLayers `ol@10.11.0` (`src/platform/map/openLayersMapAdapter.ts`)  
+**Independent Reference Engine:** Python `pyproj 3.7.2` / `PROJ 9.5.1` (`Transformer` + `Geod(ellps='WGS84')`) + Analytical Spherical Web Mercator (`R = 6378137 m`)  
 **Datum Operation:** `EPSG:6960 — VN-2000 to WGS 84 (2)` (`EPSG:9607` Coordinate Frame rotation; normalized to Position Vector for Proj4js `+towgs84` by negating rotations only)
 
 > **Educational-Use & Scientific Limitation Disclaimer:**  
@@ -102,3 +102,35 @@ All 10 synthetic fixtures were computed externally via `pyproj 3.7.2 / PROJ 9.5.
 - Verified all 5 `#/calculator` tabs (VN-2000 & WGS 84 map sheets, planar & WGS 84 inverse distance/azimuth, stale-result notice, coincident undefined azimuth, planar & WGS 84 polygon + bow-tie rejection, shared vs unconfirmed/mixed elevation, planar & WGS 84 direct coordinate), direct reload on `#/calculator`, Phase 01 manual DMS (`#/positioning`, without clicking real geolocation), Phase 02 `#/helmert`, `#/about` dynamic `v0.0.4`, Dark theme, and `360×740` mobile layout — **PASS**.
 - **Runtime telemetry:** `0` console errors, `0` uncaught exceptions, `0` failed network requests, `0` external requests outside `http://localhost:4173/`.
 - **Savepoint Governance Status (`SP-0004-TLU-GEODESY-LAB-SURVEYING-CALCULATOR`):** **`PARTIAL`** — Phase 03 automated computation & browser QA checks **PASS**, while inherited Phase 01 physical Windows 11 PC geolocation (`REAL PC GEOLOCATION`) and Phase 03 manual owner PC walkthrough remain open for owner sign-off.
+
+---
+
+## 6. Phase 04 Web GIS, Local Storage & Exchange Validation (`v0.0.5`)
+
+### 6.1 Pure GIS Core & Display Projection Residuals (`tests/gisCore.test.ts`)
+
+| Check / Fixture | Tolerance | Observed Max Residual | Status |
+|---|---|---:|---|
+| Analytical Web Mercator (`R = 6378137 m`: `(0,0)`, `(±180,0)`, Hanoi `(105.8542, 21.0285)`) | `≤ 1e-6 m` | **`0.000e+0 m`** (exact double equality) | **PASS** |
+| Analytical Web Mercator inverse roundtrip (`EPSG:3857 → EPSG:4326`) | `≤ 1e-9°` | **`< 1e-13°`** | **PASS** |
+| Geodesic uncertainty circle (`r = 1000 m`, 36 segments via Phase 03 `solveWgs84GeodesicDirect`) | `≤ 1e-4 m` | **`< 1e-6 m`** | **PASS** |
+| Demo Line A–B (`(105.8542,21.0285) → (105.9,21.05)`) vs PROJ 9.5.1 | `≤ 0.01 m` / `≤ 1e-6°` | **`0.000e+0 m`** / **`0.000e+0°`** | **PASS** |
+| Demo Polygon (`(105,21)..(105,21.01)`) vs PROJ 9.5.1 | `≤ 0.01 m` / `≤ 0.1 m²` | **`9.095e-13 m`** / **`0.000e+0 m²`** | **PASS** |
+| Demo VN-2000 TM-3 `EPSG:5897` full-precision PROJ fixture → WGS 84 via `EPSG:6960` | `≤ 2e-7°` | **`< 8e-9°`** | **PASS** |
+| VN-2000 1:1M sheet overlay (20 sheets `B–F × 47–50`, `0.25°` densified, `EPSG:6960` shift, click classify `F-48`) | Exact code & boundary | Verified (`81` vertices/sheet, `F-48` exact) | **PASS** |
+| Negative controls (bow-tie polygon, `EPSG:3857` planar measure, `|lat| > 85.0511°`, ECEF point, provenance invalidation on coord edit) | Explicit rejection / invalidation | All rejected / invalidated cleanly | **PASS** |
+
+### 6.2 Local Exchange & Storage Tests (`tests/exchangeAdapters.test.ts`, `tests/storageAdapter.test.ts`)
+- **CSV RFC 4180 (`4` suites):** BOM, quoting, embedded newlines, Vietnamese UTF-8, template import, app-native roundtrip, duplicate-ID warnings, formula-injection escaping (`=`, `+`, `-`, `@`, `\t`) on text cells without altering negative numeric coordinates (`-21.0285`, `-105.8542`, `-12.345`), missing CRS / ambiguous separator rejection — **PASS**.
+- **GeoJSON RFC 7946 (`3` suites):** CCW exterior ring export, roundtrip, legacy non-WGS84 `crs` / holes / `Multi*` / `null` / prototype pollution / `> 5 MB` rejection, Z-coordinate confirmation flag — **PASS**.
+- **Restricted KML 2.2 (`3` suites):** Escaped XML 2D `clampToGround` roundtrip, rejection of `DOCTYPE`/`ENTITY` (XXE), `KMZ`, `NetworkLink`, remote icons, HTML/script in `<description>`, `<innerBoundaryIs>` holes, and explicit altitude warning — **PASS**.
+- **Mocked / Unit Storage (`4` suites — separate from real browser IndexedDB QA):** `MemorySurveyStorage` CRUD + atomic rollback, deterministic non-destructive `applySurveyDbSchemaMigration` (`v0 → v1 → v2`), corrupted-record filtering, blocked-upgrade error mapping — **PASS**.
+- **Full automated Vitest suite:** **15/15 files, 92/92 tests PASS**.
+
+### 6.3 Real-Browser Chrome Verification vs. Not-Run Optional Checks
+- **Real-Browser Chrome QA (`http://localhost:4173/`, isolated context, synthetic inputs only):** **PASS**
+  - Verified Home (`v0.0.5`, 8 active cards), lazy-loaded `#/map` (`MapScreen-*.js` + `.css`) with **0 external network requests**, OSM opt-in privacy disclosure declined cleanly, synthetic demo Line A–B (`5322.568 m`, `63.425498°`), VN-2000 `F-48 (NF-48)` sheet inspector (`EPSG:4756`, `EPSG:6960`, 4 native corners), manual `EPSG:5897` input, atomic save to real browser IndexedDB, `#/points` real **full-reload IndexedDB persistence (`5` points + `2` geometries surviving reload)**, search/edit/delete with confirmation, Import/Export UI, `Xem bản đồ` locate sync, `#/coordinate → #/map` temporary handoff, `#/positioning` manual DMS (no geolocation triggered), `#/helmert` ECEF, `#/calculator` `F-48`, `#/about` dynamic `v0.0.5` & dedication, Dark theme, and `360×740` narrow mobile stacked layout.
+  - Runtime telemetry: **`0` console errors**, **`0` uncaught exceptions**, **`0` failed network requests**, **`0` external network requests**.
+- **Optional Live OpenStreetMap Tile Smoke Test:** Not auto-fetched in automated tests (OSM disabled by default to preserve zero-network guarantee; owner may optionally enable after reviewing privacy disclosure).
+- **Optional Independent QGIS Cross-Application Inspection:** **`NOT RUN`** (QGIS not installed in current development environment; sample/exported `.geojson`, `.kml`, and `.csv` files are provided for independent QGIS inspection by the owner).
+- **Inherited Open Gates:** Physical Windows 11 PC geolocation (`REAL PC GEOLOCATION` from Phase 01), single-point 3D ECEF benchmark scope (Phase 02), and manual owner PC walkthrough remain open (`SP-0005` status: **`PARTIAL`**).

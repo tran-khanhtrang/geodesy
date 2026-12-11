@@ -6,7 +6,7 @@ import packageConfig from '../../package.json';
  */
 export const APP_VERSION: string = packageConfig.version;
 
-export const APP_RELEASE_LABEL = 'Surveying Calculator';
+export const APP_RELEASE_LABEL = 'Web GIS & Survey Points';
 
 export const APP_VERSION_DISPLAY = `v${APP_VERSION}`;
 

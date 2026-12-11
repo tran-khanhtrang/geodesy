@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
 import type { PositionSnapshot } from '../../domain/models/position.ts';
 import { FeatureIcon } from '../../shared/components/FeatureIcon.tsx';
 import type { MessageCatalog } from '../../shared/i18n/index.ts';
@@ -19,6 +20,7 @@ interface CalculatorScreenProps {
   readonly messages: MessageCatalog;
   readonly onBackHome: () => void;
   readonly handedOffPosition?: PositionSnapshot | null;
+  readonly onHandoffToMap?: (payload: MapHandoffPayload) => void;
 }
 
 const CALCULATOR_TABS: readonly {
@@ -36,6 +38,7 @@ export function CalculatorScreen({
   messages,
   onBackHome,
   handedOffPosition,
+  onHandoffToMap,
 }: CalculatorScreenProps) {
   const [activeTab, setActiveTab] = useState<CalculatorTabId>('map_sheet');
 
@@ -96,7 +99,10 @@ export function CalculatorScreen({
         aria-labelledby={`tab-${activeTab}`}
       >
         {activeTab === 'map_sheet' ? (
-          <MapSheetTab handedOffPosition={handedOffPosition} />
+          <MapSheetTab
+            handedOffPosition={handedOffPosition}
+            onHandoffToMap={onHandoffToMap}
+          />
         ) : null}
         {activeTab === 'distance_azimuth' ? (
           <DistanceAzimuthTab handedOffPosition={handedOffPosition} />
@@ -104,7 +110,10 @@ export function CalculatorScreen({
         {activeTab === 'polygon' ? <PolygonTab /> : null}
         {activeTab === 'elevation' ? <ElevationTab /> : null}
         {activeTab === 'direct_point' ? (
-          <DirectPointTab handedOffPosition={handedOffPosition} />
+          <DirectPointTab
+            handedOffPosition={handedOffPosition}
+            onHandoffToMap={onHandoffToMap}
+          />
         ) : null}
       </div>
     </section>

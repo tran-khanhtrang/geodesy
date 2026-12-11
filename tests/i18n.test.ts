@@ -36,7 +36,7 @@ describe('Vietnamese localization catalog and required identity copy', () => {
     expect(APP_VERSION).toBe(pkg.version);
     expect(vi.app.versionNumber).toBe(pkg.version);
     expect(vi.app.versionBadge).toBe(
-      `v${pkg.version} — Surveying Calculator`,
+      `v${pkg.version} — Web GIS & Survey Points`,
     );
     expect(vi.app.fullTitle).toBe('TLU Geodesy Lab — Phòng thực hành Trắc địa');
     expect(vi.status.underDevelopment).toBe('Chức năng đang được phát triển.');

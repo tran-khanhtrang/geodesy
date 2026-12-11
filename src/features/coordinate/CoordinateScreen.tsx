@@ -19,6 +19,12 @@ import {
   parseDecimalDegreeInput,
   parseSignedDecimalMeterInput,
 } from '../../core/validation/decimalInput.ts';
+import {
+  generateStableRecordId,
+  resolveCanonicalWgs84,
+} from '../../core/gis/pointFactory.ts';
+import type { MapHandoffPayload } from '../../domain/models/mapHandoff.ts';
+import type { OriginalCoordinateRecord } from '../../domain/models/surveyPoint.ts';
 import type { PositionSnapshot } from '../../domain/models/position.ts';
 import { copyTextToClipboard } from '../../platform/web/clipboard.ts';
 import { FeatureIcon } from '../../shared/components/FeatureIcon.tsx';
@@ -33,6 +39,7 @@ interface CoordinateScreenProps {
   readonly onBackHome: () => void;
   readonly handedOffPosition?: PositionSnapshot | null;
   readonly onClearHandedOffPosition?: () => void;
+  readonly onHandoffToMap?: (payload: MapHandoffPayload) => void;
 }
 
 interface ComparisonSummary {
@@ -64,6 +71,7 @@ export function CoordinateScreen({
   onBackHome,
   handedOffPosition,
   onClearHandedOffPosition,
+  onHandoffToMap,
 }: CoordinateScreenProps) {
   const [sourceCrsCode, setSourceCrsCode] =
     useState<RegisteredCrsCode>('EPSG:4326');
@@ -671,13 +679,87 @@ export function CoordinateScreen({
               Xóa
             </button>
             {lastResult && !resultIsStale ? (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => void handleCopyResult(lastResult)}
-              >
-                Sao chép kết quả
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => void handleCopyResult(lastResult)}
+                >
+                  Sao chép kết quả
+                </button>
+                {onHandoffToMap ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => {
+                      const orig: OriginalCoordinateRecord =
+                        lastResult.output.kind === 'geographic'
+                          ? {
+                              kind: 'geographic',
+                              crsCode: lastResult.targetCrs.code,
+                              latitudeDeg: lastResult.output.latitudeDeg,
+                              longitudeDeg: lastResult.output.longitudeDeg,
+                              unit: 'degree',
+                            }
+                          : {
+                              kind: 'projected',
+                              crsCode: lastResult.targetCrs.code,
+                              northingM: lastResult.output.northingM,
+                              eastingM: lastResult.output.eastingM,
+                              unit: 'meter',
+                              surveyingXYConvention: 'vietnam_x_north_y_east',
+                            };
+                      const canonical = resolveCanonicalWgs84(
+                        orig,
+                        allowExtrapolation,
+                      );
+                      if (!canonical.ok) {
+                        setCopyFeedback({
+                          kind: 'error',
+                          message: canonical.messageVi,
+                        });
+                        return;
+                      }
+                      onHandoffToMap({
+                        handoffId: generateStableRecordId('ho'),
+                        sourceModule: 'coordinate',
+                        label: `Kết quả chuyển đổi (${lastResult.sourceCrs.code} → ${lastResult.targetCrs.code})`,
+                        provenance: 'coordinate_transform',
+                        original: orig,
+                        wgs84: {
+                          ...canonical.value,
+                          operationCode:
+                            lastResult.operationUsed?.operationCode ??
+                            canonical.value.operationCode,
+                          operationDirection:
+                            lastResult.operationDirection ??
+                            canonical.value.operationDirection,
+                          warningsVi: [
+                            ...new Set([
+                              ...lastResult.warnings.map((w) => w.messageVi),
+                              ...canonical.value.warningsVi,
+                            ]),
+                          ],
+                        },
+                        heightMeters: null,
+                        heightType: 'unknown',
+                        verticalReference: null,
+                        horizontalAccuracyMeters: null,
+                        observedAtIso: null,
+                        isSyntheticExample: false,
+                        notesVi: [
+                          `Chuyển từ màn hình Chuyển đổi tọa độ (${lastResult.sourceCrs.code} → ${lastResult.targetCrs.code}).`,
+                          ...(lastResult.assumedHeightNoteVi
+                            ? [lastResult.assumedHeightNoteVi]
+                            : []),
+                        ],
+                      });
+                    }}
+                  >
+                    Đưa lên bản đồ →
+                  </button>
+                ) : null}
+              </>
             ) : null}
           </div>
         </form>

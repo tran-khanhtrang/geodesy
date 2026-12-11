@@ -1,7 +1,7 @@
 {
   "name": "tlu-geodesy-lab",
   "private": true,
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "TLU Geodesy Lab — Web-first educational toolkit for learning and practicing geodesy.",
   "author": "Khanh-Trang Tran",
   "license": "MIT",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "geographiclib-geodesic": "2.2.0",
+    "ol": "10.11.0",
     "proj4": "2.23.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
