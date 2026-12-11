@@ -13,7 +13,6 @@ import {
 import {
   buildSyntheticDemoDataset,
   buildVn2000MapSheetOverlayFeatures,
-  classifyWgs84ClickOnVn2000Sheet,
   createSurveyPointRecord,
   formatWgs84VertexLines,
   generateStableRecordId,
@@ -24,8 +23,6 @@ import {
   updateSurveyGeometryRecord,
   updateSurveyPointRecord,
   type GeometryMeasurementOutcome,
-  type MapSheetClickClassification,
-  type MapSheetOverlayFeature,
 } from '../../core/gis/index.ts';
 import {
   parseDecimalDegreeInput,
@@ -71,6 +68,12 @@ import {
   formatLocalTimestampWithTimezone,
   formatMetricMeters,
 } from '../positioning/formatters.ts';
+import {
+  deriveHighlightedSheetCode,
+  deriveSelectedFeatureKey,
+  resolveMapClickSelection,
+  type InspectorSelection,
+} from './mapSelectionState.ts';
 
 export interface MapScreenProps {
   readonly messages: MessageCatalog;
@@ -80,19 +83,6 @@ export interface MapScreenProps {
   readonly onClearMapHandoff?: () => void;
   readonly onNavigateToPoints?: () => void;
 }
-
-type InspectorSelection =
-  | { readonly kind: 'none' }
-  | { readonly kind: 'saved_point'; readonly id: string }
-  | { readonly kind: 'saved_geometry'; readonly id: string }
-  | { readonly kind: 'temp_point'; readonly point: SurveyPointRecord; readonly tempKind: TemporaryDisplayPoint['kind'] }
-  | { readonly kind: 'temp_geometry'; readonly geometry: SurveyGeometryRecord; readonly sourceKind: TemporaryDisplayGeometry['sourceKind'] }
-  | { readonly kind: 'current_position' }
-  | {
-      readonly kind: 'map_sheet';
-      readonly sheet: MapSheetOverlayFeature;
-      readonly clickInfo: MapSheetClickClassification | null;
-    };
 
 const INITIAL_LAYER_VISIBILITY: MapLayerVisibility = {
   osmBasemap: false, // STRICT default: zero external requests on load
@@ -195,13 +185,10 @@ export function MapScreen({
   >([]);
   const [demoPreviewLoaded, setDemoPreviewLoaded] = useState<boolean>(false);
 
-  // Selected feature & status notices
+  // Single authoritative selection state & status notices
   const [selection, setSelection] = useState<InspectorSelection>({
     kind: 'none',
   });
-  const [selectedSheetCode, setSelectedSheetCode] = useState<string | null>(
-    null,
-  );
   const [statusMessage, setStatusMessage] = useState<{
     readonly kind: 'success' | 'error' | 'info';
     readonly text: string;
@@ -239,6 +226,9 @@ export function MapScreen({
   const [editingSavedGeomId, setEditingSavedGeomId] = useState<string | null>(
     null,
   );
+  const [editingTempGeomId, setEditingTempGeomId] = useState<string | null>(
+    null,
+  );
   const [editGeomName, setEditGeomName] = useState<string>('');
   const [editGeomDesc, setEditGeomDesc] = useState<string>('');
   const [editGeomMode, setEditGeomMode] =
@@ -268,6 +258,7 @@ export function MapScreen({
     tempPoints,
     tempGeometries,
     mapSheetById,
+    mapSheetsVisible: layers.mapSheets,
     measurementMode,
     planarCrsCode,
   });
@@ -279,6 +270,7 @@ export function MapScreen({
       tempPoints,
       tempGeometries,
       mapSheetById,
+      mapSheetsVisible: layers.mapSheets,
       measurementMode,
       planarCrsCode,
     };
@@ -288,6 +280,7 @@ export function MapScreen({
     tempPoints,
     tempGeometries,
     mapSheetById,
+    layers.mapSheets,
     measurementMode,
     planarCrsCode,
   ]);
@@ -314,96 +307,33 @@ export function MapScreen({
             setConfirmDeleteId(null);
             setEditingSavedPointId(null);
             setEditingSavedGeomId(null);
-            setRightPanelOpen(true);
+            setEditingTempGeomId(null);
 
-            if (hit.hitKind === 'saved_point') {
-              setSelection({ kind: 'saved_point', id: hit.id });
-              setSelectedSheetCode(null);
-              return;
-            }
-            if (hit.hitKind === 'saved_geometry') {
-              setSelection({ kind: 'saved_geometry', id: hit.id });
-              setSelectedSheetCode(null);
-              return;
-            }
-            if (hit.hitKind === 'temp_point') {
-              const found = snap.tempPoints.find((t) => t.record.id === hit.id);
-              if (found) {
-                setSelection({
-                  kind: 'temp_point',
-                  point: found.record,
-                  tempKind: found.tempKind,
-                });
-                setDraftNameInput(found.record.name);
-                setDraftCategoryInput(found.record.category);
-                setDraftDescInput(found.record.description);
-                setSelectedSheetCode(null);
-              }
-              return;
-            }
-            if (hit.hitKind === 'temp_geometry') {
-              const found = snap.tempGeometries.find(
-                (t) => t.record.id === hit.id,
-              );
-              if (found) {
-                setSelection({
-                  kind: 'temp_geometry',
-                  geometry: found.record,
-                  sourceKind: found.sourceKind,
-                });
-                setDraftNameInput(found.record.name);
-                setDraftDescInput(found.record.description);
-                setSelectedSheetCode(null);
-              }
-              return;
-            }
-            if (hit.hitKind === 'current_position') {
-              setSelection({ kind: 'current_position' });
-              setDraftNameInput('Vị trí trình duyệt đã lưu');
-              setDraftCategoryInput('survey_point');
-              setDraftDescInput('');
-              setSelectedSheetCode(null);
-              return;
-            }
-
-            // Otherwise classify clicked WGS 84 position via explicit EPSG:4326 -> EPSG:4756 -> Phase 03 identifyMapSheet1M
-            const classification = classifyWgs84ClickOnVn2000Sheet(
-              wgs84[0],
-              wgs84[1],
-            );
-            if (classification.result) {
-              const sheet = snap.mapSheetById.get(
-                classification.result.nationalId,
-              );
-              if (sheet) {
-                setSelectedSheetCode(sheet.nationalId);
-                setSelection({
-                  kind: 'map_sheet',
-                  sheet,
-                  clickInfo: classification,
-                });
-                return;
-              }
-            }
-            if (hit.hitKind === 'map_sheet') {
-              const sheet = snap.mapSheetById.get(hit.nationalId);
-              if (sheet) {
-                setSelectedSheetCode(sheet.nationalId);
-                setSelection({
-                  kind: 'map_sheet',
-                  sheet,
-                  clickInfo: classification,
-                });
-                return;
-              }
-            }
-            setSelectedSheetCode(null);
-            setStatusMessage({
-              kind: 'info',
-              text:
-                classification.unsupportedReasonVi ??
-                `Điểm nhấp (${formatWgs84Readout(wgs84)}) nằm ngoài vùng mảnh bản đồ 1:1.000.000 Phụ lục F (B–F, cột 47–50).`,
+            const resolved = resolveMapClickSelection(hit, wgs84, {
+              tempPoints: snap.tempPoints,
+              tempGeometries: snap.tempGeometries,
+              mapSheetById: snap.mapSheetById,
+              mapSheetsVisible: snap.mapSheetsVisible,
             });
+            setSelection(resolved.selection);
+            if (resolved.selection.kind !== 'none') {
+              setRightPanelOpen(true);
+            }
+            if (resolved.draftName !== undefined) {
+              setDraftNameInput(resolved.draftName);
+            }
+            if (resolved.draftCategory !== undefined) {
+              setDraftCategoryInput(resolved.draftCategory);
+            }
+            if (resolved.draftDescription !== undefined) {
+              setDraftDescInput(resolved.draftDescription);
+            }
+            if (resolved.infoNoticeVi) {
+              setStatusMessage({
+                kind: 'info',
+                text: resolved.infoNoticeVi,
+              });
+            }
           },
           onDrawPointClick: (wgs84: Wgs84LonLat) => {
             const created = createSurveyPointRecord({
@@ -495,6 +425,10 @@ export function MapScreen({
               updatedAtIso: nowIso,
             };
 
+            setConfirmDeleteId(null);
+            setEditingSavedPointId(null);
+            setEditingSavedGeomId(null);
+            setEditingTempGeomId(null);
             setTempGeometries((prev) => [
               ...prev.filter((g) => g.sourceKind !== 'draft_draw'),
               { record: draftGeom, sourceKind: 'draft_draw' },
@@ -624,23 +558,15 @@ export function MapScreen({
     }
   }, [mapExpanded]);
 
-  // Compute selected feature key for map styling
-  const selectedFeatureKey = useMemo<string | null>(() => {
-    switch (selection.kind) {
-      case 'saved_point':
-        return `saved_point:${selection.id}`;
-      case 'saved_geometry':
-        return `saved_geometry:${selection.id}`;
-      case 'temp_point':
-        return `temp_point:${selection.point.id}`;
-      case 'temp_geometry':
-        return `temp_geometry:${selection.geometry.id}`;
-      case 'current_position':
-        return 'current_position';
-      default:
-        return null;
-    }
-  }, [selection]);
+  // Derive map highlights strictly from the single authoritative selection state
+  const selectedSheetCode = useMemo(
+    () => deriveHighlightedSheetCode(selection),
+    [selection],
+  );
+  const selectedFeatureKey = useMemo(
+    () => deriveSelectedFeatureKey(selection),
+    [selection],
+  );
 
   // Sync all vector data into OpenLayers layers
   useEffect(() => {
@@ -759,7 +685,6 @@ export function MapScreen({
       setRightPanelOpen(true);
 
       if (payload.highlightSheetCode) {
-        setSelectedSheetCode(payload.highlightSheetCode);
         setLayers((prev) => ({ ...prev, mapSheets: true }));
       }
 
@@ -838,7 +763,6 @@ export function MapScreen({
       mapSheets: true,
       tempAndImported: true,
     }));
-    setSelectedSheetCode('F-48');
     const lineAB = bundle.geometries[0];
     if (lineAB) {
       setSelection({
@@ -1275,6 +1199,7 @@ export function MapScreen({
     const outcome = await store.saveGeometry(toSave);
     if (outcome.ok) {
       const oldId = selection.geometry.id;
+      setEditingTempGeomId(null);
       setTempGeometries((prev) => prev.filter((g) => g.record.id !== oldId));
       setSelection({ kind: 'saved_geometry', id: toSave.id });
       setStatusMessage({
@@ -1406,6 +1331,80 @@ export function MapScreen({
     });
   };
 
+  const openEditTempGeometry = (geom: SurveyGeometryRecord) => {
+    setEditingTempGeomId(geom.id);
+    setEditingSavedGeomId(null);
+    setConfirmDeleteId(null);
+    setEditGeomName(draftNameInput.trim() || geom.name);
+    setEditGeomDesc(draftDescInput || geom.description);
+    setEditGeomMode(measurementMode);
+    setEditGeomPlanarCrs(planarCrsCode);
+    setEditGeomVerticesText(formatWgs84VertexLines(geom.verticesWgs84));
+    setEditGeomError(null);
+  };
+
+  const handleSaveEditedTempGeometry = (
+    existing: SurveyGeometryRecord,
+    sourceKind: TemporaryDisplayGeometry['sourceKind'],
+    event: React.FormEvent,
+  ) => {
+    event.preventDefault();
+    setEditGeomError(null);
+    const parsedVerts = parseWgs84VertexLines(editGeomVerticesText);
+    if (!parsedVerts.ok) {
+      setEditGeomError(parsedVerts.messageVi);
+      return;
+    }
+    const updated = updateSurveyGeometryRecord(existing, {
+      name: editGeomName,
+      description: editGeomDesc,
+      tags: existing.tags,
+      verticesWgs84: parsedVerts.verticesWgs84,
+      measurementMode: editGeomMode,
+      planarCrsCode:
+        editGeomMode === 'projected_planar' ? editGeomPlanarCrs : null,
+    });
+    if (!updated.ok) {
+      setEditGeomError(
+        `Không thể cập nhật hình học tạm (giữ nguyên đỉnh cũ): ${updated.messageVi}`,
+      );
+      return;
+    }
+    setTempGeometries((prev) =>
+      prev.map((item) =>
+        item.record.id === existing.id
+          ? { ...item, record: updated.value }
+          : item,
+      ),
+    );
+    setSelection({
+      kind: 'temp_geometry',
+      geometry: updated.value,
+      sourceKind,
+    });
+    setDraftNameInput(updated.value.name);
+    setDraftDescInput(updated.value.description);
+    setMeasurementMode(updated.value.measurementMode);
+    if (updated.value.planarCrsCode) {
+      setPlanarCrsCode(updated.value.planarCrsCode as RegisteredCrsCode);
+    }
+    setEditingTempGeomId(null);
+    setStatusMessage({
+      kind: 'success',
+      text: `Đã cập nhật ${updated.value.kind === 'LineString' ? 'đường đo tạm' : 'đa giác tạm'} "${updated.value.name}" và tính lại thông số đo.`,
+    });
+  };
+
+  const handleDiscardTempGeometry = (id: string, label: string) => {
+    setTempGeometries((prev) => prev.filter((g) => g.record.id !== id));
+    setEditingTempGeomId(null);
+    setSelection({ kind: 'none' });
+    setStatusMessage({
+      kind: 'info',
+      text: `Đã hủy đối tượng tạm "${label}".`,
+    });
+  };
+
   const openEditSavedGeometry = (geom: SurveyGeometryRecord) => {
     setEditingSavedGeomId(geom.id);
     setConfirmDeleteId(null);
@@ -1496,7 +1495,10 @@ export function MapScreen({
     const f48 = mapSheetById.get('F-48');
     if (!f48) return;
     setLayers((prev) => ({ ...prev, mapSheets: true }));
-    setSelectedSheetCode('F-48');
+    setConfirmDeleteId(null);
+    setEditingSavedPointId(null);
+    setEditingSavedGeomId(null);
+    setEditingTempGeomId(null);
     setSelection({ kind: 'map_sheet', sheet: f48, clickInfo: null });
     setRightPanelOpen(true);
     controllerRef.current?.focusWgs84Vertices(f48.transformedRingWgs84);
@@ -2837,8 +2839,18 @@ export function MapScreen({
                       <dd>{activeMeasurement.value.methodLabelVi}</dd>
                       <dt>Hệ quy chiếu tính</dt>
                       <dd>{activeMeasurement.value.crsLabelVi}</dd>
+                      <dt>Trạng thái hình học</dt>
+                      <dd>
+                        {activeMeasurement.value.kind === 'Polygon'
+                          ? 'Hợp lệ (đa giác đơn, không tự cắt)'
+                          : 'Hợp lệ (đường đo ≥ 2 đỉnh phân biệt)'}
+                      </dd>
                       <dt>Số đỉnh</dt>
-                      <dd>{activeMeasurement.value.vertexCount}</dd>
+                      <dd>
+                        {activeMeasurement.value.kind === 'Polygon'
+                          ? `${activeMeasurement.value.vertexCount} (không tính đỉnh khép vòng lặp)`
+                          : activeMeasurement.value.vertexCount}
+                      </dd>
 
                       {activeMeasurement.value.kind === 'LineString' ? (
                         <>
@@ -3078,44 +3090,155 @@ export function MapScreen({
                   ) : null}
 
                   {selection.kind === 'temp_geometry' ? (
-                    <div className="save-box">
-                      <h4 className="save-box__title">
-                        Lưu {activeInspectedGeometry.kind === 'LineString' ? 'đường' : 'đa giác'} vào máy
-                      </h4>
-                      <div className="form-field">
-                        <label htmlFor="insp-geom-name" className="form-label">
-                          Tên đối tượng
-                        </label>
-                        <input
-                          id="insp-geom-name"
-                          name="draftGeomName"
-                          type="text"
-                          className="form-input"
-                          value={draftNameInput}
-                          onChange={(e) => setDraftNameInput(e.target.value)}
-                        />
+                    <>
+                      <div className="inline-actions">
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            openEditTempGeometry(selection.geometry)
+                          }
+                        >
+                          Sửa hình học
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={handleZoomToSelection}
+                        >
+                          Thu phóng
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() =>
+                            handleDiscardTempGeometry(
+                              selection.geometry.id,
+                              selection.geometry.name,
+                            )
+                          }
+                        >
+                          Hủy / Xóa tạm
+                        </button>
                       </div>
-                      <div className="form-field">
-                        <label htmlFor="insp-geom-desc" className="form-label">
-                          Mô tả
-                        </label>
-                        <input
-                          id="insp-geom-desc"
-                          name="draftGeomDesc"
-                          type="text"
-                          className="form-input"
-                          value={draftDescInput}
-                          onChange={(e) => setDraftDescInput(e.target.value)}
-                        />
+
+                      {editingTempGeomId === selection.geometry.id ? (
+                        <form
+                          className="save-box"
+                          onSubmit={(e) =>
+                            handleSaveEditedTempGeometry(
+                              selection.geometry,
+                              selection.sourceKind,
+                              e,
+                            )
+                          }
+                        >
+                          <h4 className="save-box__title">
+                            Chỉnh sửa{' '}
+                            {selection.geometry.kind === 'LineString'
+                              ? 'đường tạm'
+                              : 'đa giác tạm'}
+                          </h4>
+                          <div className="form-field">
+                            <label
+                              htmlFor="map-edit-temp-geom-name"
+                              className="form-label"
+                            >
+                              Tên đối tượng *
+                            </label>
+                            <input
+                              id="map-edit-temp-geom-name"
+                              name="editTempGeomName"
+                              type="text"
+                              required
+                              className="form-input"
+                              value={editGeomName}
+                              onChange={(e) => setEditGeomName(e.target.value)}
+                            />
+                          </div>
+                          <div className="form-field">
+                            <label
+                              htmlFor="map-edit-temp-geom-verts"
+                              className="form-label"
+                            >
+                              Danh sách đỉnh WGS 84 (mỗi dòng: φ, λ)
+                            </label>
+                            <textarea
+                              id="map-edit-temp-geom-verts"
+                              name="editTempGeomVertices"
+                              rows={4}
+                              className="form-input textarea-mono"
+                              value={editGeomVerticesText}
+                              onChange={(e) =>
+                                setEditGeomVerticesText(e.target.value)
+                              }
+                            />
+                          </div>
+                          {editGeomError ? (
+                            <p className="field-error" role="alert">
+                              {editGeomError}
+                            </p>
+                          ) : null}
+                          <div className="inline-actions">
+                            <button
+                              type="submit"
+                              className="btn btn--primary btn--sm"
+                            >
+                              Cập nhật đỉnh
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              onClick={() => {
+                                setEditingTempGeomId(null);
+                                setEditGeomError(null);
+                              }}
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        </form>
+                      ) : null}
+
+                      <div className="save-box">
+                        <h4 className="save-box__title">
+                          Lưu {activeInspectedGeometry.kind === 'LineString' ? 'đường' : 'đa giác'} vào máy
+                        </h4>
+                        <div className="form-field">
+                          <label htmlFor="insp-geom-name" className="form-label">
+                            Tên đối tượng
+                          </label>
+                          <input
+                            id="insp-geom-name"
+                            name="draftGeomName"
+                            type="text"
+                            className="form-input"
+                            value={draftNameInput}
+                            onChange={(e) => setDraftNameInput(e.target.value)}
+                          />
+                        </div>
+                        <div className="form-field">
+                          <label htmlFor="insp-geom-desc" className="form-label">
+                            Mô tả
+                          </label>
+                          <input
+                            id="insp-geom-desc"
+                            name="draftGeomDesc"
+                            type="text"
+                            className="form-input"
+                            value={draftDescInput}
+                            onChange={(e) => setDraftDescInput(e.target.value)}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() => void handleSaveInspectedGeometry()}
+                        >
+                          Lưu đường/đa giác
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn--primary btn--sm"
-                        onClick={() => void handleSaveInspectedGeometry()}
-                      >
-                        Lưu đường/đa giác
-                      </button>
-                    </div>
+                    </>
                   ) : (
                     <div className="danger-zone-inline">
                       {confirmDeleteId === activeInspectedGeometry.id ? (

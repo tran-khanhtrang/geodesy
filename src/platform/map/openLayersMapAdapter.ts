@@ -21,10 +21,7 @@ import Stroke from 'ol/style/Stroke.js';
 import Style from 'ol/style/Style.js';
 import Text from 'ol/style/Text.js';
 import type { MapBrowserEvent } from 'ol';
-import type {
-  MapSheetOverlayFeature,
-  WebMercatorCoord,
-} from '../../core/gis/index.ts';
+import type { WebMercatorCoord } from '../../core/gis/index.ts';
 import {
   buildGeodesicUncertaintyCircleWgs84,
   densifyGeodesicPathForDisplay,
@@ -32,82 +29,26 @@ import {
   webMercatorToWgs84Display,
   wgs84ToWebMercatorDisplay,
 } from '../../core/gis/index.ts';
-import type { PositionSnapshot } from '../../domain/models/position.ts';
+import type { Wgs84LonLat } from '../../domain/models/surveyGeometry.ts';
+import type { SurveyPointCategory } from '../../domain/models/surveyPoint.ts';
+import { DrawTrailingClickGuard } from './drawClickGuard.ts';
 import type {
-  SurveyGeometryRecord,
-  Wgs84LonLat,
-} from '../../domain/models/surveyGeometry.ts';
-import type {
-  SurveyPointCategory,
-  SurveyPointRecord,
-} from '../../domain/models/surveyPoint.ts';
+  MapFeatureClickHit,
+  MapInteractionMode,
+  MapLayerVisibility,
+  MapVectorDataSync,
+  OpenLayersMapCallbacks,
+} from './mapTypes.ts';
 
-export type MapInteractionMode =
-  | 'pan_select'
-  | 'draw_point'
-  | 'draw_line'
-  | 'draw_polygon';
-
-export interface MapLayerVisibility {
-  readonly osmBasemap: boolean;
-  readonly graticule: boolean;
-  readonly mapSheets: boolean;
-  readonly currentPosition: boolean;
-  readonly savedPoints: boolean;
-  readonly geometries: boolean;
-  readonly tempAndImported: boolean;
-}
-
-export interface TemporaryDisplayPoint {
-  readonly id: string;
-  readonly label: string;
-  readonly wgs84: Wgs84LonLat;
-  readonly kind: 'map_click' | 'handoff' | 'demo_preview' | 'import_preview';
-}
-
-export interface TemporaryDisplayGeometry {
-  readonly id: string;
-  readonly label: string;
-  readonly kind: 'LineString' | 'Polygon';
-  readonly verticesWgs84: readonly Wgs84LonLat[];
-  readonly sourceKind: 'draft_draw' | 'demo_preview' | 'import_preview';
-}
-
-export interface MapVectorDataSync {
-  readonly mapSheets: readonly MapSheetOverlayFeature[];
-  readonly selectedSheetCode: string | null;
-  readonly currentPosition: PositionSnapshot | null;
-  readonly savedPoints: readonly SurveyPointRecord[];
-  readonly savedGeometries: readonly SurveyGeometryRecord[];
-  readonly tempPoints: readonly TemporaryDisplayPoint[];
-  readonly tempGeometries: readonly TemporaryDisplayGeometry[];
-  readonly selectedFeatureKey: string | null;
-}
-
-export type MapFeatureClickHit =
-  | { readonly hitKind: 'saved_point'; readonly id: string }
-  | { readonly hitKind: 'saved_geometry'; readonly id: string }
-  | { readonly hitKind: 'temp_point'; readonly id: string }
-  | { readonly hitKind: 'temp_geometry'; readonly id: string }
-  | { readonly hitKind: 'current_position' }
-  | { readonly hitKind: 'map_sheet'; readonly nationalId: string }
-  | { readonly hitKind: 'empty' };
-
-export interface OpenLayersMapCallbacks {
-  readonly onPointerMoveWgs84?: (coord: Wgs84LonLat | null) => void;
-  readonly onMapSelectClick?: (
-    hit: MapFeatureClickHit,
-    wgs84: Wgs84LonLat,
-  ) => void;
-  readonly onDrawPointClick?: (wgs84: Wgs84LonLat) => void;
-  readonly onDrawGeometryFinished?: (
-    kind: 'LineString' | 'Polygon',
-    verticesWgs84: readonly Wgs84LonLat[],
-  ) => void;
-  readonly onDrawSketchCountChange?: (vertexCount: number) => void;
-  readonly onTileLoadError?: () => void;
-  readonly onOutOfMercatorBounds?: (skippedLabels: readonly string[]) => void;
-}
+export type {
+  MapFeatureClickHit,
+  MapInteractionMode,
+  MapLayerVisibility,
+  MapVectorDataSync,
+  OpenLayersMapCallbacks,
+  TemporaryDisplayGeometry,
+  TemporaryDisplayPoint,
+} from './mapTypes.ts';
 
 const CATEGORY_COLORS: Readonly<Record<SurveyPointCategory, string>> = {
   survey_point: '#0f4c81',
@@ -246,6 +187,7 @@ export class OpenLayersMapController {
   private osmSource: OSM | null = null;
   private activeMode: MapInteractionMode = 'pan_select';
   private activeDraw: Draw | null = null;
+  private readonly drawClickGuard = new DrawTrailingClickGuard();
   private disposed = false;
 
   constructor(
@@ -378,6 +320,10 @@ export class OpenLayersMapController {
 
     this.map.on('pointermove', this.handlePointerMove);
     this.map.on('singleclick', this.handleSingleClick);
+    this.targetElement.addEventListener(
+      'pointerdown',
+      this.handleTargetPointerDown,
+    );
 
     const tryAttachTarget = () => {
       if (this.disposed || this.targetAttached) {
@@ -422,6 +368,15 @@ export class OpenLayersMapController {
     }
   }
 
+  private readonly handleTargetPointerDown = (): void => {
+    if (this.disposed) {
+      return;
+    }
+    if (this.activeMode === 'pan_select') {
+      this.drawClickGuard.notifyFreshPanSelectPointerDown();
+    }
+  };
+
   private readonly handlePointerMove = (event: MapBrowserEvent): void => {
     if (event.dragging || this.disposed) {
       return;
@@ -453,11 +408,18 @@ export class OpenLayersMapController {
     }
 
     if (this.activeMode === 'draw_point') {
+      this.drawClickGuard.markDrawingCompleted();
       this.callbacks.onDrawPointClick?.(geo.value);
       return;
     }
 
     if (this.activeMode !== 'pan_select') {
+      return;
+    }
+
+    // Suppress any trailing singleclick emitted from a draw-finishing pointerup
+    // (e.g., single-clicking Vertex 1 to close a Polygon or last vertex of a LineString)
+    if (this.drawClickGuard.shouldSuppressSingleClick()) {
       return;
     }
 
@@ -563,6 +525,9 @@ export class OpenLayersMapController {
       const draw = new Draw({
         source: this.sketchSource,
         type: geomType,
+        // Prevent OpenLayers MapBrowserEventHandler from scheduling a delayed ~250ms
+        // singleclick after drawing clicks (especially Polygon vertex-1 closure).
+        stopClick: true,
       });
 
       draw.on('drawstart', (evt) => {
@@ -585,6 +550,8 @@ export class OpenLayersMapController {
       });
 
       draw.on('drawend', (evt) => {
+        // Defense-in-depth guard in case any synthetic or touch trailing click still fires
+        this.drawClickGuard.markDrawingCompleted();
         const geom = evt.feature.getGeometry();
         this.sketchSource.clear();
         this.callbacks.onDrawSketchCountChange?.(0);
@@ -615,6 +582,7 @@ export class OpenLayersMapController {
       });
 
       draw.on('drawabort', () => {
+        this.drawClickGuard.markDrawingCompleted();
         this.sketchSource.clear();
         this.callbacks.onDrawSketchCountChange?.(0);
       });
@@ -1013,6 +981,11 @@ export class OpenLayersMapController {
     }
     this.map.un('pointermove', this.handlePointerMove);
     this.map.un('singleclick', this.handleSingleClick);
+    this.targetElement.removeEventListener(
+      'pointerdown',
+      this.handleTargetPointerDown,
+    );
+    this.drawClickGuard.reset();
     this.osmLayer.setSource(null);
     this.map.setTarget(undefined);
     this.map.dispose();

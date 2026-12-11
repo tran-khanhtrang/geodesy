@@ -126,3 +126,11 @@
 - **Priority:** `P2` (Academic Governance — `PROMPT_04A` §10)
 - **Status:** **`NOT RUN (OWNER APPROVAL REQUIRED)`**
 - **Reason:** Confirmation of the official department title (`Bộ môn Trắc địa – Bản đồ`, `Trường Đại học Thủy lợi`) and approval of any future public GitHub Release URL / QR code rest strictly with the project owner. Placeholders are preserved in `docs/CHAPTER_04_EVIDENCE.md`.
+
+### `GAP-012` — Polygon Draw Completion Selection Overwritten by Trailing `singleclick` / `Mảnh F-48` (`SP-FIX-GIS-0001`)
+- **Priority:** `P1` (Phase 04 Web GIS Interactive Workflow Defect)
+- **Initial Status:** `FAIL` (Reproduced live on `http://localhost:4173/#/map` before fix)
+- **Root Cause:** `OpenLayersMapController` initialized `Draw` without `stopClick: true`, allowing OpenLayers' ~250 ms delayed `singleclick` after Vertex-1 polygon closure (and single-click LineString completion) to fire in `pan_select` mode and overwrite the newly drawn geometry with `Mảnh F-48` (compounded by separate `selectedSheetCode` state and unconditional empty-click sheet classification).
+- **Fix & Changed Files:** `src/platform/map/openLayersMapAdapter.ts` (`stopClick: true` + `DrawTrailingClickGuard`), `src/platform/map/drawClickGuard.ts`, `src/platform/map/mapTypes.ts`, `src/features/map/mapSelectionState.ts`, `src/features/map/MapScreen.tsx`, `tests/mapSelection.test.ts`.
+- **Verification:** **17/17 files, 104/104 tests PASS**; live Chrome verification **`TC-01`–`TC-11` PASS** (`0` console errors); all 3 isolated distribution targets (`local-web`, `github-pages`, `android-web`) rebuilt & verified cleanly.
+- **Final Status:** **FIXED (`SP-FIX-GIS-0001-POLYGON-SELECTION` — PASS)**

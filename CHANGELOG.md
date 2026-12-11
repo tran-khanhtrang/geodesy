@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.0.5] — 2026-12-10 (Phase 04 — Web GIS & Survey Points)
 
+### Bugfix — GIS Selection State & Measurement Panel (2026-12-11, `SP-FIX-GIS-0001-POLYGON-SELECTION`)
+
+- **Fixed Polygon / Single-Click Draw-End Selection Override (`openLayersMapAdapter.ts`, `drawClickGuard.ts`):** Added `stopClick: true` to OpenLayers `Draw` interactions and a deterministic `DrawTrailingClickGuard` (armed on `drawend`/`drawabort`, disarmed immediately on the next fresh `pan_select` `pointerdown`) so delayed ~250 ms OpenLayers `singleclick` events from closing a Polygon at Vertex 1 (or single-clicking a LineString's final vertex) can no longer overwrite the newly drawn geometry with background `Mảnh F-48` or underlying features.
+- **Unified Selection Model (`mapSelectionState.ts`, `MapScreen.tsx`):** Removed competing `selectedSheetCode` state in favor of deriving both `selectedSheetCode` and `selectedFeatureKey` from the single `InspectorSelection` discriminated union; prevented empty background clicks from selecting VN-2000 map sheets when the map sheet layer is disabled (`TC-02`).
+- **Measurement Panel Completeness (`MapScreen.tsx`):** Added explicit geometry validation status (`Trạng thái hình học: Hợp lệ (đa giác đơn, không tự cắt)` / `Hợp lệ (đường đo ≥ 2 đỉnh phân biệt)`), explicit open-ring vertex count note (`không tính đỉnh khép vòng lặp`), and full `Sửa hình học` / `Thu phóng` / `Hủy / Xóa tạm` / `Lưu đường/đa giác` controls for temporary drawn geometries.
+- **Regression Verification:** Added `tests/mapSelection.test.ts` (**17 files / 104 tests PASS**) and verified `TC-01` through `TC-12` in live Chrome (`0` console errors; desktop `1366×768` + emulated mobile `360×740`) plus all 3 isolated distribution builds (`local-web`, `github-pages`, `android-web`). Scientific algorithms unchanged; `v0.0.5` retained.
+
 ### Distribution Foundation (`DISTRIBUTION 00` — 2026-12-11, Branch `feature/distribution-foundation`, `v0.0.5` Retained)
 
 - **Isolated Multi-Target Build Configuration:** Added pure target contract registry (`src/app/buildTarget.ts`) and compile-time build identity (`src/app/buildMetadata.ts`), refactoring `vite.config.ts` to build strictly isolated directories (`dist/local/` base `/`, `dist/web/` base `/geodesy/`, `dist/android-web/` base `./`; deferred `ios-web` contract rejected cleanly on build) with explicit invalid-target rejection, target-scoped `emptyOutDir`, and non-self-referential `<outDir>/build-info.json` SHA-256 manifests.

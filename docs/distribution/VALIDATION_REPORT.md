@@ -83,3 +83,11 @@ All three static previews ran simultaneously on distinct loopback ports (`4173`,
   3. Phase 03/04 owner manual walkthrough & optional QGIS/live OSM verification (`GAP-010`).
   4. Physical Android device / Capacitor WebView testing (`DISTRIBUTION_ANDROID_01`) and macOS/iOS TestFlight (`DISTRIBUTION_IOS_01`).
   5. Note: OpenLayers initial-mount warning (`GAP-007`) and Phase 04A Chrome cross-route regression were observed **`0` console errors / `0` console warnings** during this `DISTRIBUTION 00` browser run!
+
+---
+
+## 6. Post-Bugfix Multi-Target Re-Verification (`SP-FIX-GIS-0001-POLYGON-SELECTION`)
+
+After applying the targeted GIS selection-state bugfix (`openLayersMapAdapter.ts`, `drawClickGuard.ts`, `mapTypes.ts`, `mapSelectionState.ts`, `MapScreen.tsx`), re-executed the full sequential sibling-isolation verification (`local → web → android-web → local` + failed `invalid-target` & `ios-web` builds):
+- `npm run typecheck`, `npm run lint`, and `npm test` (**17/17 files, 104/104 tests PASS**) exit `0`.
+- All three web channels (`dist/local/`, `dist/web/`, `dist/android-web/`) rebuilt cleanly with verified SHA-256 sibling isolation and distinct asset bases (`/`, `/geodesy/`, `./`); no deployment or native packaging was triggered.
